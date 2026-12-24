@@ -1,0 +1,26 @@
+.bs { flex: 1; display: flex; flex-direction: column; gap: 1.2rem; }
+.bs-head { text-align: center; min-height: 7rem; font-size: 2.1rem; }
+.bs-head h1 { font-family: var(--display); font-weight: 400; font-size: 4.2rem; line-height: 1.15; color: var(--team); }
+.bs-seas { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+.bs-side { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; opacity: 0.6; transition: opacity 0.4s; }
+.bs-side.target, .bs:has(.button) .bs-side { opacity: 1; }
+.bs-side h2 { font-size: 2rem; font-weight: 800; color: var(--team); }
+.bs-side small { font-size: 1.4rem; }
+.bs-sea { display: grid; grid-template-columns: 2.4rem repeat(10, 2.75rem); grid-auto-rows: 2.75rem; gap: 0.3rem; }
+.bs-sea i { display: grid; place-items: center; font-style: normal; font-size: 1.3rem; color: var(--soft); }
+.bs-sea b { background: var(--raised); border-radius: 0.5rem; display: grid; place-items: center; }
+.bs-sea .ship { background: var(--line); }
+.bs-sea .is-miss::after { content: ''; width: 0.9rem; aspect-ratio: 1; border-radius: 50%; background: var(--soft); }
+.bs-sea .is-hit { background: var(--sun); }
+.bs-sea .is-sunk { background: var(--foul); }
+.bs-sea .is-hit::after, .bs-sea .is-sunk::after { content: '✕'; color: var(--ink); font-size: 2rem; line-height: 1; }
+.bs-sea .fresh { animation: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.bs-fleet { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.6rem; font-size: 1.35rem; max-width: 38rem; }
+.bs:has(.button) .bs-fleet { display: none; }
+.bs-fleet span { color: var(--team); letter-spacing: -0.05em; }
+.bs-fleet .down { text-decoration: line-through; color: var(--soft); }
+.bs-ready { display: flex; gap: 2rem; }
+.bs-ready li { display: grid; min-width: 26rem; padding: 2rem; border-radius: 1.8rem; background: var(--panel); font-size: 1.9rem; }
+.bs-ready strong { font-size: 3.4rem; font-weight: 800; color: var(--team); }
+.bs-ready .done { background: var(--team); color: var(--ink); }
+.bs-ready .done strong { color: inherit; }

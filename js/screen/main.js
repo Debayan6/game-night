@@ -5,6 +5,7 @@ import { moveFocus } from './nav.js';
 import { orbitCanvas } from './orbits.js';
 import { HostRoom } from './room.js';
 import { lobbyView } from './lobby.js';
+import { runClocks } from '../clock.js';
 import { play as sound, toggleMute, isMuted } from './sfx.js';
 import { startMusic, setMusicMood, toggleMusic, isMusicOn } from './music.js';
 
@@ -20,6 +21,7 @@ let net = null;
 let room = null;
 let view = { name: 'home' };
 let running = null; // the game in progress, or the open lobby
+let paused = null;  // { game, state } left behind by a reload, offered on the home screen
 
 const saved = () => { try { return JSON.parse(localStorage.getItem(SAVE)) ?? {}; } catch { return {}; } };
 const save = (changes) => localStorage.setItem(SAVE, JSON.stringify({ ...saved(), ...changes }));
@@ -76,10 +78,13 @@ function closeDialog() {
 
 // ---------- views ----------
 
+// The key hints can be clicked too, without taking focus from what is selected.
+const helper = (key, onclick, text) => h('button', { class: 'hint', tabindex: -1, onmousedown: (e) => e.preventDefault(), onclick }, h('kbd', {}, key), text);
+
 function footer() {
   return h('footer', { class: 'hints' },
-    h('span', {}, h('kbd', {}, '←'), h('kbd', {}, '→'), ' choose'),
-    h('span', {}, h('kbd', {}, 'Enter'), ' select'),
+    h('span', {}, helper('←', () => moveFocus({ key: 'ArrowLeft' })), helper('→', () => moveFocus({ key: 'ArrowRight' })), ' choose'),
+    helper('Enter', () => document.activeElement?.click(), ' select'),
     view.name !== 'home' && h('button', { class: 'hint', onclick: goBack }, h('kbd', {}, 'Esc'), ' back'),
     h('button', { class: 'hint', onclick: music, 'data-key': 'music' }, h('kbd', {}, 'M'), h('span', { class: 'music-label' }, musicText())),
     h('button', { class: 'hint', onclick: mute, 'data-key': 'mute' }, h('kbd', {}, 'S'), h('span', { class: 'mute-label' }, muteText())),
@@ -100,11 +105,19 @@ function confirmClose() {
       closeDialog();
       const closing = room;
       room = null;
-      localStorage.removeItem(SAVE);
+      paused = null;
+      save({ code: null, game: null, state: null });
       show({ name: 'home' });
       await closing.close().catch(console.warn);
     }],
   ]);
+}
+
+function carryOn() {
+  const { game, state } = paused;
+  paused = null;
+  if (state) show({ name: 'game', game, settings: saved().settings?.[game], state });
+  else openLobby(game);
 }
 
 function home() {
@@ -121,6 +134,7 @@ function home() {
   render(app,
     h('h1', { class: 'title' }, h('span', {}, 'Debayan’s'), ' ', h('span', {}, 'Game Night')),
     h('div', { class: 'sections' }, tile('two', first === 'two'), tile('group', first === 'group')),
+    paused && room && h('button', { class: 'button continue', 'data-key': 'continue', onclick: carryOn }, `Continue ${gameById(paused.game).title} in room ${room.code}`),
     footer());
 }
 
@@ -168,6 +182,7 @@ const within = (ms, promise) => Promise.race([promise, new Promise((_, no) => { 
 
 // Picking a game opens the room the first time and reuses it afterwards.
 async function openLobby(id) {
+  paused = null;
   try {
     if (!room) {
       show({ name: 'wait', text: 'Opening a room…' });
@@ -252,8 +267,9 @@ document.addEventListener('visibilitychange', stayAwake);
 addEventListener('pointerdown', stayAwake, { once: true });
 stayAwake();
 
-// ---------- start, or carry on after a reload ----------
+// ---------- start: always the home screen, with a way back into an open room ----------
 
+runClocks(() => net?.now() ?? Date.now());
 show({ name: 'home' });
 (async () => {
   const last = saved();
@@ -261,10 +277,9 @@ show({ name: 'home' });
   try {
     net = await connect('screen');
     const found = await HostRoom.resume(net, last.code);
-    if (!found || room) { if (!found) localStorage.removeItem(SAVE); return; }
+    if (!found || room) { if (!found) save({ code: null, game: null, state: null }); return; }
     adopt(found);
-    if (last.state && last.game) show({ name: 'game', game: last.game, settings: last.settings?.[last.game], state: last.state });
-    else if (last.game) openLobby(last.game);
-    else if (view.name === 'home') show({ name: 'home' });
+    if (last.game && gameById(last.game)) paused = { game: last.game, state: last.state };
+    if (view.name === 'home') show({ name: 'home' });
   } catch (error) { console.warn('Could not reopen the last room:', error); }
 })();

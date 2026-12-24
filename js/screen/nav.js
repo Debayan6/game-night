@@ -2,17 +2,18 @@
 // Space then work by themselves, because everything selectable is a <button>.
 const DIRS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
+// `key` is an arrow key's name. Returns whether the event was one of ours.
 export function moveFocus(event) {
   const dir = DIRS[event.key];
   if (!dir) return false;
   // Left and right move a slider that has focus.
   if (dir[0] && document.activeElement?.type === 'range') return true;
-  event.preventDefault();
+  event.preventDefault?.();
   const root = document.querySelector('.dialog') ?? document.body;
-  const items = [...root.querySelectorAll('button:not(:disabled), a[href], input')].filter((el) => el.offsetParent);
+  const items = [...root.querySelectorAll('button:not(:disabled), a[href], input')].filter((el) => el.offsetParent && el.tabIndex >= 0);
   const from = items.includes(document.activeElement) ? document.activeElement : null;
   if (!from) {
-    (root.querySelector('[data-autofocus]') ?? items[0])?.focus();
+    (items.find((el) => 'autofocus' in el.dataset) ?? items[0])?.focus();
     return true;
   }
   const a = from.getBoundingClientRect();

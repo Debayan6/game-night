@@ -1,7 +1,6 @@
 import { h, render } from '../../js/dom.js';
 import { drawDeck } from './words.js';
 
-const SKIPS = 3;
 const FOUL_PAUSE = 6000;  // time to argue before a foul stands
 const GRACE = 400;        // a tap at 0.1 s left still has to travel
 const GIVER_WAIT = 6000;  // how long to wait for a clue-giver who dropped out
@@ -13,7 +12,7 @@ export function start({ room, net, app, settings, saved, save, sound, again, men
     phase: 'ready', // ready -> play <-> foul -> ready ... -> over
     team: 'A', turn: 1, turns: settings.turns * 2, score: { A: 0, B: 0 },
     giver: null, gave: {}, deck: [], cardId: Math.floor(Math.random() * 1e9), card: null, // ids differ between games
-    endsAt: 0, left: 0, skips: SKIPS, results: [], lastTeam: null, foul: null,
+    endsAt: 0, left: 0, results: [], lastTeam: null, foul: null,
   };
   let giverGoneSince = 0;
   let lastSecond = null;
@@ -22,7 +21,7 @@ export function start({ room, net, app, settings, saved, save, sound, again, men
   const name = (uid) => room.players[uid]?.name ?? 'Someone';
 
   function commit() {
-    const { phase, team, turn, turns, score, giver, cardId, endsAt, skips, results, foul } = g;
+    const { phase, team, turn, turns, score, giver, cardId, endsAt, results, foul } = g;
     const live = phase === 'play' || phase === 'foul';
     const secrets = {};
     if (live) {
@@ -31,7 +30,7 @@ export function start({ room, net, app, settings, saved, save, sound, again, men
         if (p.uid === giver || p.team === other(team)) secrets[p.uid] = { cardId, ...g.card };
       }
     }
-    room.publish({ phase, team, turn, turns, score, giver, giverName: giver && name(giver), cardId, endsAt, skips, results, foul }, secrets).catch(console.warn);
+    room.publish({ phase, team, turn, turns, score, giver, giverName: giver && name(giver), cardId, endsAt, results, foul }, secrets).catch(console.warn);
     save(g);
     draw();
   }
@@ -56,7 +55,6 @@ export function start({ room, net, app, settings, saved, save, sound, again, men
     g.gave[g.giver] = (g.gave[g.giver] ?? 0) + 1;
     g.phase = 'play';
     g.results = [];
-    g.skips = SKIPS;
     g.endsAt = net.now() + settings.seconds * 1000;
     nextCard();
     sound('start');
@@ -66,7 +64,7 @@ export function start({ room, net, app, settings, saved, save, sound, again, men
   function settle(kind) {
     g.results.push({ word: g.card.word, kind });
     if (kind === 'right') { g.score[g.team]++; flash = g.team; }
-    if (kind === 'foul') { g.score[other(g.team)]++; flash = other(g.team); }
+    if (kind === 'foul' || kind === 'skip') { g.score[other(g.team)]++; flash = other(g.team); }
     nextCard();
   }
 
@@ -75,9 +73,11 @@ export function start({ room, net, app, settings, saved, save, sound, again, men
     g.card = null;
     g.lastTeam = g.team;
     sound('end');
+    // A tie goes to one more turn each.
+    if (g.turn >= g.turns && g.score.A === g.score.B) g.turns += 2;
     if (g.turn >= g.turns) {
       g.phase = 'over';
-      if (g.score.A !== g.score.B) setTimeout(() => sound('win'), 700);
+      setTimeout(() => sound('win'), 700);
     } else {
       g.phase = 'ready';
       g.turn++;
@@ -103,7 +103,7 @@ export function start({ room, net, app, settings, saved, save, sound, again, men
     if (g.phase === 'foul' && type === 'takeback' && uid === g.foul.by) return resume(false);
     if (g.phase !== 'play') return;
     if (type === 'right' && isGiver) { settle('right'); sound('good'); commit(); }
-    if (type === 'skip' && isGiver && g.skips > 0) { g.skips--; settle('skip'); sound('skip'); commit(); }
+    if (type === 'skip' && isGiver) { settle('skip'); sound('skip'); commit(); }
     if (type === 'buzz' && room.players[uid].team === other(g.team)) {
       const now = net.now();
       g.left = Math.max(1000, g.endsAt - now);
@@ -179,9 +179,9 @@ export function start({ room, net, app, settings, saved, save, sound, again, men
 
   function centre() {
     if (g.phase === 'over') {
-      const winner = g.score.A === g.score.B ? null : g.score.A > g.score.B ? 'A' : 'B';
+      const winner = g.score.A > g.score.B ? 'A' : 'B';
       return [
-        h('h1', { class: `dm-headline ${winner ? `team-${winner}` : ''}` }, winner ? `Team ${winner} wins!` : 'It’s a tie!'),
+        h('h1', { class: `dm-headline team-${winner}` }, `Team ${winner} wins!`),
         wordList(),
         h('div', { class: 'row' },
           h('button', { class: 'button', 'data-key': 'again', 'data-autofocus': true, onclick: again }, 'Play again'),
@@ -190,7 +190,7 @@ export function start({ room, net, app, settings, saved, save, sound, again, men
     }
     if (g.phase === 'ready') {
       return [
-        h('p', { class: 'dm-turn' }, `Turn ${g.turn} of ${g.turns}`),
+        h('p', { class: 'dm-turn' }, g.turn > settings.turns * 2 ? 'It’s a tie! One more turn each' : `Turn ${g.turn} of ${g.turns}`),
         g.giver
           ? h('h1', { class: `dm-headline team-${g.team}` }, `${name(g.giver)} gives clues`)
           : h('h1', { class: 'dm-headline' }, `Waiting for Team ${g.team} to come back`),

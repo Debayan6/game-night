@@ -1,5 +1,5 @@
 // Every game on the menu. To add one: make its folder with a screen.js and a
-// phone.js (see README.md), then remove `soon` here.
+// phone.js (see README.md), then add it here. `soon: true` shows it greyed out.
 //
 //   section   'two' (n = 2) or 'group' (n > 2)
 //   teams     true if players pick Team A or Team B when joining
@@ -23,7 +23,7 @@ export const games = [
       'One clue-giver describes a secret word to their own team.',
       'Five words are forbidden, and so is any part of the secret word.',
       'The other team sees the card and buzzes if a forbidden word slips out.',
-      'Right guess: 1 point. Foul: 1 point to the team that buzzed.',
+      'Right guess: 1 point. Foul or pass: 1 point to the other team.',
     ],
     ready(players) {
       const short = ['A', 'B'].filter((t) => players.filter((p) => p.team === t).length < 2);
@@ -48,10 +48,10 @@ export const games = [
     players: '4 or more, only two phones needed',
     teams: true,
     rules: [
-      'One clue-master per team scans in and sees a secret map of the stars.',
+      'Only the two clue-masters need a phone. Theirs shows a secret map of the stars.',
       'They give one word and a number: how many squares the clue fits.',
-      'The team picks squares one at a time, with one guess more than the number.',
-      'A wrong square ends the turn. The black hole loses the game.',
+      'Your team says its words, the clue-master flips them: at most the number plus one.',
+      'A wrong word ends the turn. The black hole loses the game.',
     ],
     ready(players) {
       const missing = ['A', 'B'].filter((t) => !players.some((p) => p.team === t));
@@ -64,10 +64,90 @@ export const games = [
     screen: () => import('./star-chart/screen.js'),
     phone: () => import('./star-chart/phone.js'),
   },
-  { id: 'eclipse', section: 'group', title: 'Eclipse', kind: 'Hidden roles', pitch: 'Something hunts the village when the light goes.', soon: true },
-  { id: 'stowaway', section: 'group', title: 'Stowaway', kind: 'Find the odd one out', pitch: 'Everyone knows where you are, except one.', soon: true },
-  { id: 'fathom', section: 'two', title: 'Fathom', kind: 'Sea battle', pitch: 'Hide your fleet. Find theirs.', soon: true },
-  { id: 'binary', section: 'two', title: 'Binary', kind: 'Co-op word grid', pitch: 'Clear the word grid together, half a map each.', soon: true },
+  {
+    id: 'were-wolvez',
+    section: 'group',
+    title: 'Were-Wolvez',
+    kind: 'Hidden roles',
+    pitch: 'Wolves hunt at night. By day you vote.',
+    players: '5 to 18, a phone each',
+    rules: [
+      'Every phone shows a secret role: wolf, seer, doctor or villager.',
+      'At night the wolves choose a victim, the seer checks one player and the doctor protects one.',
+      'By day everyone argues, then votes. More than half must agree to throw someone out.',
+      'The village wins when no wolf is left. The wolves win when they are as many as the others.',
+    ],
+    ready: (players) => (players.length < 5 ? `Needs 5 players, ${5 - players.length} more` : players.length > 18 ? 'At most 18 can play' : null),
+    settings: [
+      { key: 'minutes', label: 'Minutes to discuss', initial: 3, range: [1, 10] },
+    ],
+    summary: () => 'One wolf with 5 or 6 players, two from 7, three from 12. There is always a seer and a doctor.',
+    screen: () => import('./were-wolvez/screen.js'),
+    phone: () => import('./were-wolvez/phone.js'),
+  },
+  {
+    id: 'spyfalll',
+    section: 'group',
+    title: 'Spyfalll',
+    kind: 'Find the odd one out',
+    pitch: 'Everyone knows where you are, except one.',
+    players: '3 to 12, a phone each',
+    rules: [
+      'All phones show the same secret place, except one: the spy’s.',
+      'Take turns asking each other questions. You can’t ask back the person who just asked you.',
+      'Once a round you may stop the clock and accuse. Everyone else must agree.',
+      'The spy wins by not being caught, or by naming the place while the clock runs.',
+    ],
+    ready: (players) => (players.length < 3 ? `Needs 3 players, ${3 - players.length} more` : players.length > 12 ? 'At most 12 can play' : null),
+    settings: [
+      { key: 'minutes', label: 'Minutes per round', initial: 8, range: [3, 15] },
+      { key: 'rounds', label: 'Rounds', initial: 3, range: [1, 8] },
+    ],
+    summary: () => 'Spy: 2 points for escaping, 4 for naming the place or if you vote out someone innocent. Others: 1 point each, 2 for the accuser.',
+    screen: () => import('./spyfalll/screen.js'),
+    phone: () => import('./spyfalll/phone.js'),
+  },
+  {
+    id: 'battle-shipz',
+    section: 'two',
+    title: 'Battle-Shipz',
+    kind: 'Sea battle',
+    pitch: 'Hide your fleet. Sink theirs.',
+    players: '2 players, a phone each',
+    rules: [
+      'Hide five ships on your phone. They can’t overlap or lie diagonally.',
+      'Take turns firing at squares. The big screen shows hits and misses.',
+      'A hit names the ship. When all its squares are hit, it sinks.',
+      'Sink the whole fleet to win.',
+    ],
+    ready: (players) => (players.length < 2 ? `Needs 2 players, ${2 - players.length} more` : null),
+    settings: [
+      { key: 'style', label: 'Shots', initial: 'classic', options: [['classic', 'One per turn'], ['salvo', 'Salvo: one per ship afloat']] },
+    ],
+    screen: () => import('./battle-shipz/screen.js'),
+    phone: () => import('./battle-shipz/phone.js'),
+  },
+  {
+    id: 'code-namez-duo',
+    section: 'two',
+    title: 'Code-Namez Duo',
+    kind: 'Co-op word grid',
+    pitch: 'Find fifteen agents together, half a map each.',
+    players: '2 players, a phone each',
+    rules: [
+      'Each phone shows a different map of the same 25 words, with 9 green agents.',
+      'Give each other clues: one word and a number. Guess as often as you like.',
+      'Stopping or touching a bystander uses up a turn. An assassin loses the game.',
+      'Find all 15 agents before the turns run out. After that, one mistake ends it.',
+    ],
+    ready: (players) => (players.length < 2 ? `Needs 2 players, ${2 - players.length} more` : null),
+    settings: [
+      { key: 'pack', label: 'Words', initial: 'mixed', options: [['mixed', 'Mixed'], ['everyday', 'Everyday'], ['science', 'Science']] },
+      { key: 'turns', label: 'Turns', initial: 9, options: [[9, '9'], [10, '10'], [11, '11 (easier)']] },
+    ],
+    screen: () => import('./code-namez-duo/screen.js'),
+    phone: () => import('./code-namez-duo/phone.js'),
+  },
 ];
 
 export const gameById = (id) => games.find((game) => game.id === id);

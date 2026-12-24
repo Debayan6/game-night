@@ -57,6 +57,13 @@ export function lobbyView({ app, room, game, footer, practice, settings: previou
   const chip = (player, fresh) => h('li', { class: `name${fresh.includes(player.uid) ? ' pop' : ''}${player.online ? '' : ' away'}` },
     h('button', { 'data-key': `name-${player.uid}`, title: `Remove ${player.name}`, onclick: () => room.remove(player.uid) }, player.name));
 
+  const nudge = () => go.querySelector('p').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(1.2rem)' }, { transform: 'translateX(0)' }], { duration: 160, iterations: 2 });
+  function whoPlays() {
+    const names = room.list().map((p) => p.name);
+    if (game.section === 'two' && names.length > 2) return `${names[0]} and ${names[1]} play, the others watch. Click a name to remove it.`;
+    return `${names.length} players are in`;
+  }
+
   function drawRoster(fresh = []) {
     const everyone = room.list({ offline: true });
     if (game.teams) {
@@ -71,9 +78,9 @@ export function lobbyView({ app, room, game, footer, practice, settings: previou
     }
     const missing = game.ready(room.list());
     render(go,
-      h('button', { class: 'button start', 'data-key': 'start', 'data-autofocus': true, disabled: !!missing, onclick: () => start(settings) }, 'Start game'),
-      h('p', { role: 'status' }, missing ?? `${room.list().length} players are in`));
-    if (!missing && (document.activeElement === document.body)) go.querySelector('button').focus();
+      h('button', { class: 'button start', 'data-key': 'start', 'data-autofocus': true, 'aria-disabled': String(!!missing), onclick: () => (missing ? nudge() : start(settings)) }, 'Start game'),
+      h('p', { role: 'status' }, missing ?? whoPlays()));
+    if (document.activeElement === document.body) go.querySelector('button').focus();
   }
 
   function slider(s) {

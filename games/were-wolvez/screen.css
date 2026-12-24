@@ -1,0 +1,17 @@
+#app:has(.ww) { padding: 0; }
+.ww { position: relative; flex: 1; min-height: 100vh; display: flex; flex-direction: column; padding: 3rem 4rem; overflow: hidden; transition: background 1s; }
+.ww-dark { background: #060d1a; }
+.ww-light { background: #40240f; }
+.ww-orb { position: absolute; top: -8rem; right: -7rem; width: 22rem; aspect-ratio: 1; border-radius: 50%; }
+.ww-dark .ww-orb { background: #e9e6d6; box-shadow: 0 0 9rem #8ea6c866, inset 5rem 2rem 0 #cfccbb; opacity: 0.85; }
+.ww-light .ww-orb { background: var(--sun); box-shadow: 0 0 14rem var(--A); }
+.ww .stage { position: relative; width: 74rem; margin: 0 auto; }
+.ww .stage > p { font-size: 2rem; }
+.ww-village { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+.ww-village li { display: grid; padding: 0.7rem 1.8rem; border-radius: 1.2rem; background: rgb(255 244 223 / 0.12); font-size: 1.5rem; text-align: center; }
+.ww-village strong { font-size: 2.2rem; font-weight: 800; }
+.ww-village .dead { background: none; box-shadow: inset 0 0 0 0.15rem rgb(255 244 223 / 0.2); color: #cdbfa8; }
+.ww-village .dead strong { text-decoration: line-through; }
+.ww-village .fresh { animation: pop 0.5s; }
+.ww-village .role-wolf { background: var(--foul); color: var(--ink); }
+.ww-votes { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 2.5rem; font-size: 1.8rem; max-width: 80rem; }

@@ -1,0 +1,6 @@
+.sf-card { background: var(--text); color: var(--ink); border-radius: 1.2rem; padding: 1.1rem; text-align: center; display: grid; gap: 0.3rem; font-weight: 600; }
+.sf-card strong { font-family: var(--display); font-weight: 400; font-size: 1.7rem; line-height: 1.15; }
+.sf-list summary { font-weight: 700; padding: 0.5rem 0; }
+.sf-list div { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+.sf-list button { background: var(--panel); border-radius: 0.6rem; padding: 0.5rem; font-size: 0.95rem; }
+.sf-list [aria-pressed='true'] { text-decoration: line-through; opacity: 0.45; }

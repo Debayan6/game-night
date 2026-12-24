@@ -1,5 +1,6 @@
 import { h, render } from '../dom.js';
 import { connect } from '../net/index.js';
+import { runClocks } from '../clock.js';
 import { gameById } from '../../games/index.js';
 
 const app = document.getElementById('app');
@@ -145,18 +146,13 @@ async function draw() {
   const module = phoneModules[game.id] ??= await game.phone();
   if (room !== current || !me() || room.meta.status !== 'playing' || !room.state) return;
   // A game returns null to leave the page as it is, for example while someone types.
-  const page = module.view({ state: room.state, secret: room.secret, me: { uid: net.uid, ...me() }, players: room.players, act, button });
+  const page = module.view({ state: room.state, secret: room.secret, me: { uid: net.uid, ...me() }, players: room.players, act, button, now: () => net.now(), redraw: draw });
   if (page) render(app, page);
 }
 
 // ---------- start ----------
 
-// Countdown for any element with data-ends, in shared time.
-setInterval(() => {
-  for (const el of document.querySelectorAll('[data-ends]')) {
-    el.textContent = Math.max(0, Math.ceil((Number(el.dataset.ends) - net.now()) / 1000));
-  }
-}, 100);
+runClocks(() => net?.now() ?? Date.now());
 
 const stayAwake = () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {}); };
 document.addEventListener('visibilitychange', stayAwake);

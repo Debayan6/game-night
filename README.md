@@ -11,14 +11,14 @@ It is a plain static site: no build step and nothing to install. Live updates go
 
 ## Games
 
-| Section | Game | Status |
+| Section | Game | Players |
 | --- | --- | --- |
-| n > 2 | Tabooo: describe the word, avoid five others | Ready |
-| n > 2 | Code-Namez: word grid with two clue-masters | Ready |
-| n > 2 | Eclipse: hidden roles, night and day | Next |
-| n > 2 | Stowaway: everyone knows the place except one | Planned |
-| n = 2 | Fathom: sea battle | Planned |
-| n = 2 | Binary: co-op word grid | Planned |
+| n > 2 | Tabooo: describe the word, avoid five others | 4 or more, two teams |
+| n > 2 | Code-Namez: word grid with two clue-masters | 4 or more, two phones |
+| n > 2 | Were-Wolvez: hidden roles, night and day | 5 to 18 |
+| n > 2 | Spyfalll: everyone knows the place except one | 3 to 12 |
+| n = 2 | Battle-Shipz: hide your fleet, sink theirs | 2 |
+| n = 2 | Code-Namez Duo: clear the grid together | 2 |
 
 Tabooo lives in `games/dark-matter/` and Code-Namez in `games/star-chart/`, after their working titles. This is a free fan-made site with its own words, art and code, not connected to any commercial game.
 
@@ -44,11 +44,12 @@ roomIndex/CODE        creation time, used to delete old rooms
 ## Changing words
 
 - Tabooo: `games/dark-matter/words.js`. Each line is one card: `Word: five, forbidden, words, go, here`.
-- Code-Namez: `games/star-chart/words.js`. Single words of at most 10 letters, separated by spaces.
+- Code-Namez and Duo: `games/star-chart/words.js`. Single words of at most 10 letters, separated by spaces.
+- Spyfalll: `games/spyfalll/places.js`. Each line is `Place: seven, jobs, people, have, there, ...`.
 
 ## Music
 
-`js/screen/music.js` composes it live from a chord loop. Change `CHORDS`, `MELODY` or the tempo at the top; `LEVEL` sets the volume in menus and during games.
+`js/screen/music.js` plays an upbeat disco loop live from written notes. Change `TEMPO`, `CHORDS` or the tunes (`HOOK`, `ANSWER`) at the top; `LEVEL` sets the volume in menus and during games.
 
 ## Adding a game
 
@@ -56,9 +57,9 @@ roomIndex/CODE        creation time, used to delete old rooms
    - `screen.js` exports `start(ctx)`. It draws into `ctx.app`, sends updates with `ctx.room.publish(publicState, { uid: secret })`, and returns `{ action, playersChanged, replaced, destroy }`.
    - `phone.js` exports `view({ state, secret, me, players, act, button })` and returns what the phone shows, or null to leave the page alone. `act(type, value)` sends a button press to the screen.
    - `screen.css` and `phone.css`, linked from `index.html` and `join/index.html`.
-2. Fill in its entry in `games/index.js` and remove `soon`.
+2. Add an entry in `games/index.js`; the comments there explain each field.
 
-The room, QR code, names, teams, rejoining and lobby settings are shared. Call `ctx.save(state)` after each change and the game survives a reload of the big screen.
+The room, QR code, names, teams, rejoining and lobby settings are shared. Call `ctx.save(state)` after each change, and after a reload the home screen offers to continue the game.
 
 ## Credits
 

@@ -1,16 +1,17 @@
 import { h } from '../../js/dom.js';
+import { clock as countdown } from '../../js/clock.js';
 
 const card = (secret) => h('div', { class: 'dm-secret' },
   h('strong', {}, secret.word),
   h('p', {}, 'Forbidden'),
   h('ul', {}, secret.ban.map((word) => h('li', {}, word))));
 
-const clock = (state) => h('span', { class: 'dm-time', 'data-ends': state.endsAt });
 const head = (title, right) => h('header', { class: 'dm-head' }, h('h1', {}, title), right);
 
 let buzzed = null; // card id we already buzzed on, for instant feedback
 
-export function view({ state, secret, me, act, button }) {
+export function view({ state, secret, me, act, button, now }) {
+  const clock = () => countdown(state.endsAt, now, 'dm-time');
   if (state.phase === 'foul') buzzed = null; // after a take-back the same card can be buzzed again
   const isGiver = state.giver === me.uid;
   const guessing = state.team === me.team;
@@ -18,14 +19,14 @@ export function view({ state, secret, me, act, button }) {
 
   if (state.phase === 'over') {
     const { A, B } = state.score;
-    const won = A === B ? null : (A > B ? 'A' : 'B') === me.team;
-    return h('div', { class: 'dm-phone' }, head(won === null ? 'It’s a tie!' : won ? 'Your team won!' : 'Your team lost'), score, h('p', {}, 'Stay here for the next game.'));
+    const won = (A > B ? 'A' : 'B') === me.team;
+    return h('div', { class: 'dm-phone' }, head(won ? 'Your team won!' : 'Your team lost'), score, h('p', {}, 'Stay here for the next game.'));
   }
 
   if (state.phase === 'ready') {
     if (isGiver) {
       return h('div', { class: 'dm-phone' }, head('You give the clues'),
-        h('p', {}, 'Get your team to say the word. Don’t say any part of it, the forbidden words, or a rhyme or spelling.'),
+        h('p', {}, 'Get your team to say the word. Don’t say the forbidden words or any part of a word on the card. No gestures, noises, rhymes or spelling. Passing gives the other team a point.'),
         button('Start my turn', () => act('begin'), { class: 'button huge', 'data-key': 'begin' }), score);
     }
     return h('div', { class: 'dm-phone' }, head(guessing ? 'Get ready to guess' : 'Get ready to listen'),
@@ -46,7 +47,7 @@ export function view({ state, secret, me, act, button }) {
   if (isGiver) {
     return h('div', { class: 'dm-phone' }, head('Describe', clock(state)), mine ? card(mine) : h('p', {}, 'Next card…'),
       h('div', { class: 'dm-actions' },
-        button(`Skip (${state.skips})`, () => act('skip', state.cardId), { class: 'button quiet', disabled: !state.skips || !mine, 'data-key': 'skip' }),
+        button('Pass', () => act('skip', state.cardId), { class: 'button quiet', disabled: !mine, 'data-key': 'skip' }),
         button('Got it!', () => act('right', state.cardId), { class: 'button right', disabled: !mine, 'data-key': 'right' })));
   }
 

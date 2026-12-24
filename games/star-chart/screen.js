@@ -1,16 +1,19 @@
 import { h, render } from '../../js/dom.js';
 import { drawFresh, shuffle } from '../../js/deck.js';
 import { packs } from './words.js';
+import { readClue, countText } from './clue.js';
 
 // What a square hides: A or B (a team's star), O (empty space), X (black hole).
-const FIRST = 8; // the starting team has one more star to find
+const FIRST = 9; // the starting team has one more star to find: 9, 8, 7 empty, 1 black hole
 const other = (team) => (team === 'A' ? 'B' : 'A');
 const HIDES = { A: 'Team A star', B: 'Team B star', O: 'Empty space', X: 'Black hole' };
 
 export function start({ room, app, settings, saved, save, sound, again, menu }) {
   const g = saved ?? deal();
+  g.right ??= [];       // squares flipped for the latest clue: these get a tick,
+  g.wrong ??= null;     // and the one that ended the turn gets a cross
   let armed = null;     // square chosen once; choosing it again flips it
-  let justFlipped = null;
+  let justFlipped = [];
 
   function deal() {
     const team = Math.random() < 0.5 ? 'A' : 'B';
@@ -18,7 +21,7 @@ export function start({ room, app, settings, saved, save, sound, again, menu }) 
     return {
       phase: 'masters', // masters -> clue <-> guess -> over
       team, turn: 1, map: map.join(''), words: drawFresh('star-chart', packs[settings.pack], 25),
-      shown: Array(25).fill(''), masters: {}, clue: null, guesses: 0, winner: null, hole: false,
+      shown: Array(25).fill(''), masters: {}, clue: null, guesses: 0, made: 0, note: '', winner: null, hole: false,
     };
   }
 
@@ -48,7 +51,9 @@ export function start({ room, app, settings, saved, save, sound, again, menu }) 
 
   function begin() { g.phase = 'clue'; sound('start'); commit(); }
 
-  function endTurn() {
+  // `why` stays on every screen until the next clue, so a change of team is never a surprise.
+  function endTurn(why) {
+    g.note = why;
     g.team = other(g.team);
     g.turn++;
     g.phase = 'clue';
@@ -57,6 +62,9 @@ export function start({ room, app, settings, saved, save, sound, again, menu }) 
     commit();
   }
 
+  // A team may stop, but only after at least one guess.
+  function stop() { if (g.phase === 'guess' && g.made) endTurn(`Team ${g.team} stopped there.`); }
+
   function finish(winner, hole = false) {
     Object.assign(g, { phase: 'over', winner, hole });
     armed = null;
@@ -64,24 +72,40 @@ export function start({ room, app, settings, saved, save, sound, again, menu }) 
     commit();
   }
 
-  function flip(i) {
-    if (g.phase !== 'guess' || g.shown[i] || !(i >= 0 && i < 25)) return;
-    const kind = g.map[i];
-    g.shown[i] = kind;
+  // Flips squares in the order given. The first one that is not the team's own
+  // star ends the turn, and the rest stay hidden.
+  function flip(squares) {
+    if (g.phase !== 'guess') return;
+    squares = [...new Set(squares)].filter((i) => Number.isInteger(i) && i >= 0 && i < 25 && !g.shown[i]);
+    if (!squares.length) return;
     armed = null;
-    justFlipped = i;
-    if (kind === 'X') return finish(other(g.team), true);
-    const cleared = ['A', 'B'].find((team) => !left(team));
-    if (cleared) return finish(cleared);
-    g.guesses--;
-    sound(kind === g.team ? 'good' : kind === 'O' ? 'skip' : 'end');
-    if (kind !== g.team || !g.guesses) return endTurn();
+    justFlipped = [];
+    for (const i of squares) {
+      const kind = g.map[i];
+      g.shown[i] = kind;
+      justFlipped.push(i);
+      g.made++;
+      g.guesses--;
+      if (kind === g.team) g.right.push(i); else g.wrong = i;
+      if (kind === 'X') return finish(other(g.team), true);
+      const cleared = ['A', 'B'].find((team) => !left(team));
+      if (cleared) return finish(cleared);
+      if (kind !== g.team) {
+        sound(kind === 'O' ? 'skip' : 'end');
+        return endTurn(kind === 'O' ? `${g.words[i]} was empty space.` : `${g.words[i]} was Team ${kind}’s star.`);
+      }
+      if (!g.guesses) {
+        sound('good');
+        return endTurn(`Team ${g.team} used every guess.`);
+      }
+    }
+    sound('good');
     commit();
   }
 
   function choose(i) {
     if (g.phase !== 'guess' || g.shown[i]) return;
-    if (armed === i) return flip(i);
+    if (armed === i) return flip([i]);
     armed = i;
     draw();
   }
@@ -91,17 +115,19 @@ export function start({ room, app, settings, saved, save, sound, again, menu }) 
     const [turn, a, b] = String(value).split('|');
     if (Number(turn) !== g.turn) return; // sent just before the turn changed
     if (type === 'clue' && g.phase === 'clue') {
-      const n = Number(b);
-      const word = a.trim().slice(0, 20);
-      if (!word || !(n >= 1 && n <= 8)) return;
-      g.clue = { word, n };
-      g.guesses = n + 1;
+      const clue = readClue(a, b);
+      if (!clue) return;
+      g.clue = clue;
+      g.guesses = clue.n === 'any' || clue.n === 0 ? 25 : clue.n + 1; // 0 and ∞ mean no limit
+      g.made = 0;
+      g.right = [];
+      g.wrong = null;
       g.phase = 'guess';
       sound('join');
       commit();
     }
-    if (type === 'flip') flip(Number(a));
-    if (type === 'end' && g.phase === 'guess') endTurn();
+    if (type === 'flip') flip(String(a).split(',').map(Number));
+    if (type === 'end') stop();
   }
 
   // ---------- drawing ----------
@@ -117,14 +143,14 @@ export function start({ room, app, settings, saved, save, sound, again, menu }) 
     }
     const master = g.masters[g.team];
     const away = !room.players[master]?.online && h('p', { class: 'sc-warning' }, `${name(master)}’s phone dropped out. Scan the code again with the same name to get the map back. The room is ${room.code}.`);
-    if (g.phase === 'clue') return [h('h1', { class: `team-${g.team}` }, `${name(master)} is thinking of a clue`), away];
-    return [h('h1', { class: `team-${g.team}` }, g.clue.word, ' ', h('span', { class: 'sc-number' }, String(g.clue.n))),
-      h('p', {}, armed === null ? `Team ${g.team}: ${g.guesses} ${g.guesses === 1 ? 'guess' : 'guesses'} left` : `Choose ${g.words[armed]} again to flip it`), away];
+    if (g.phase === 'clue') return [h('h1', { class: `team-${g.team}` }, `${name(master)} is thinking of a clue`), g.note && h('p', {}, `${g.note} Now it’s Team ${g.team}’s turn.`), away];
+    return [h('h1', { class: `team-${g.team}` }, g.clue.word, ' ', h('span', { class: 'sc-number' }, countText(g.clue.n))),
+      h('p', {}, armed === null ? `Team ${g.team}: ${g.guesses > 10 ? 'guess as often as you like' : `${g.guesses} ${g.guesses === 1 ? 'guess' : 'guesses'} left`}` : `Choose ${g.words[armed]} again to flip it`), away];
   }
 
   function square(word, i) {
     const kind = g.shown[i] || (g.phase === 'over' ? g.map[i] : '');
-    const cls = ['sc-square', kind && `is-${kind}`, kind && !g.shown[i] && 'unfound', armed === i && 'armed', justFlipped === i && 'flip'].filter(Boolean).join(' ');
+    const cls = ['sc-square', kind && `is-${kind}`, kind && !g.shown[i] && 'unfound', armed === i && 'armed', justFlipped.includes(i) && 'flip', g.right.includes(i) && 'right', g.wrong === i && 'wrong'].filter(Boolean).join(' ');
     // Flipped squares stay focusable, so the arrow keys never lose their place.
     return h('button', { class: cls, 'data-key': `sq-${i}`, 'data-autofocus': i === 12 && g.phase === 'guess', 'aria-disabled': String(g.phase !== 'guess' || !!g.shown[i]), 'aria-label': kind ? `${word}, ${HIDES[kind]}` : word, onclick: () => choose(i) }, word);
   }
@@ -145,8 +171,8 @@ export function start({ room, app, settings, saved, save, sound, again, menu }) 
       h('div', { class: 'sc-grid' }, g.words.map(square)),
       h('div', { class: 'row sc-foot' }, g.phase === 'over'
         ? [h('button', { class: 'button', 'data-key': 'again', 'data-autofocus': true, onclick: again }, 'Play again'), h('button', { class: 'button quiet', 'data-key': 'menu', onclick: menu }, 'Other games')]
-        : h('button', { class: 'button quiet', 'data-key': 'end', disabled: g.phase !== 'guess', onclick: endTurn }, 'End turn'))));
-    justFlipped = null;
+        : h('button', { class: 'button quiet', 'data-key': 'end', disabled: g.phase !== 'guess' || !g.made, onclick: stop }, 'End turn'))));
+    justFlipped = [];
   }
 
   chooseMaster('A');

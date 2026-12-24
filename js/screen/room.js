@@ -15,6 +15,12 @@ async function sweepExpired(net) {
   } catch (error) { console.warn('Could not tidy old rooms:', error.message); }
 }
 
+// The same person came back on another browser: move everything a game knows
+// about the old id to the new one, in place.
+export function swapId(game, from, to) {
+  Object.assign(game, JSON.parse(JSON.stringify(game).replaceAll(JSON.stringify(from), JSON.stringify(to))));
+}
+
 export class HostRoom {
   static async create(net) {
     sweepExpired(net);
