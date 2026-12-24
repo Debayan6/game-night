@@ -128,8 +128,26 @@ function waiting(title, text, extra) {
   render(app, h('div', { class: 'panel' }, h('p', { class: 'room-tag' }, `${me().name}, room ${room.code}`), h('h1', {}, title), h('p', {}, text), extra));
 }
 
+// Redrawing replaces the buttons. If that happens between a finger going down
+// and coming up, the tap is lost, so updates wait for the finger (0.7 s at most).
+let pressing = null;
+let stale = false;
+function release() {
+  clearTimeout(pressing);
+  pressing = null;
+  if (stale) setTimeout(() => { if (stale) draw(); });
+}
+addEventListener('pointerdown', () => { clearTimeout(pressing); pressing = setTimeout(release, 700); }, true);
+addEventListener('click', release, true); // before the button's own handler, which may redraw at once
+for (const type of ['pointerup', 'pointercancel']) {
+  // A click follows just after the finger lifts, unless it slid off the button.
+  addEventListener(type, () => { const press = pressing; setTimeout(() => { if (press && pressing === press) release(); }, 50); }, true);
+}
+
 async function draw() {
   if (!room?.players) return;
+  if (pressing) { stale = true; return; }
+  stale = false;
   banner.textContent = !connected ? 'Reconnecting…' : room.meta.online === false ? 'The big screen is offline. Hang on.' : '';
   document.body.className = '';
   const player = me();
