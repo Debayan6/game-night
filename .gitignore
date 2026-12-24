@@ -1,0 +1,7 @@
+.DS_Store
+*.log
+.firebase/
+node_modules/
+
+# Local files from a VS Code extension
+.github/modernize/

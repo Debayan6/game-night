@@ -1,0 +1,35 @@
+@font-face { font-family: 'Dela Gothic One'; src: url(../fonts/dela-gothic-one.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Gabarito'; src: url(../fonts/gabarito.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'STIX Two Text'; src: url(../fonts/stix-two-italic.woff2) format('woff2'); font-style: italic; font-weight: 400 700; font-display: swap; }
+
+/* Colours are star colours: cool orange stars, hot blue stars, a yellow sun. */
+:root {
+  color-scheme: dark;
+  --ink: #0b1a1e;
+  --panel: #13292f;
+  --raised: #1d3a42;
+  --line: #35555e;
+  --text: #fff4df;
+  --soft: #b4c6c6;
+  --sun: #ffe08a;
+  --A: #ff9a5c;
+  --B: #8cc8ff;
+  --good: #8fe0a4;
+  --foul: #ff4b3a;
+  --display: 'Dela Gothic One', 'Arial Black', sans-serif;
+  --math: 'STIX Two Text', 'Times New Roman', serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--ink); color: var(--text); font-family: 'Gabarito', system-ui, sans-serif; font-weight: 500; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+.math { font-family: var(--math); font-style: italic; font-weight: 500; white-space: nowrap; }
+.team-A { --team: var(--A); }
+.team-B { --team: var(--B); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

@@ -1,0 +1,46 @@
+.dm { flex: 1; display: grid; grid-template-columns: 22rem 1fr 22rem; gap: 2.5rem; }
+.dm-side { background: var(--panel); border-radius: 2.4rem; padding: 2.2rem 1.5rem; text-align: center; transition: background 0.4s, color 0.4s; }
+.dm-side h2 { font-size: 2.6rem; font-weight: 800; color: var(--team); }
+.dm-side.active { background: var(--team); color: var(--ink); }
+.dm-side.active h2 { color: inherit; }
+.dm-score { font-family: var(--display); font-size: 13rem; line-height: 1.1; }
+.dm-side li { font-size: 2.1rem; font-weight: 700; overflow-wrap: anywhere; }
+.dm-side .giver { text-decoration: underline; text-decoration-thickness: 0.25rem; text-underline-offset: 0.4rem; }
+
+.dm-centre { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; text-align: center; min-width: 0; }
+.dm-turn { font-size: 2.2rem; color: var(--soft); }
+.dm-headline { font-family: var(--display); font-weight: 400; font-size: 5.6rem; line-height: 1.12; color: var(--team, var(--text)); overflow-wrap: anywhere; }
+.dm-sub { font-size: 2.3rem; }
+.dm-sub strong { color: var(--team); }
+.dm-warning { font-size: 1.8rem; color: var(--sun); }
+.dm-recap h3 { font-size: 1.8rem; font-weight: 600; color: var(--soft); margin-bottom: 0.6rem; }
+
+/* The timer is a dark lens with its bright ring draining away. */
+.dm-clock { position: relative; width: 31rem; aspect-ratio: 1; }
+.dm-ring { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.dm-ring circle { fill: none; stroke-linecap: round; }
+.dm-ring .track { fill: #050d0f; stroke: var(--panel); stroke-width: 3; }
+.dm-ring .arc { stroke: var(--sun); stroke-width: 3; }
+.dm-ring .glow { stroke: var(--sun); stroke-width: 7; opacity: 0.35; filter: blur(2.5px); }
+.dm-seconds { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 12rem; line-height: 1; padding-bottom: 2rem; }
+.dm-clock.low circle:not(.track) { stroke: var(--foul); }
+.dm-clock.low .dm-seconds { color: #ff8374; animation: beat 1s infinite; }
+@keyframes beat { 15% { transform: scale(1.08); } 40% { transform: none; } }
+
+.dm-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 2rem; font-size: 2rem; font-weight: 700; }
+.dm-words .right { color: var(--good); }
+.dm-words .foul { color: #ff8374; }
+.dm-words .skip, .dm-words .late { color: var(--soft); }
+
+.dm-foul { position: fixed; inset: 0; z-index: 5; background: var(--foul); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; animation: slam 0.25s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.dm-foul-word { font-family: var(--display); font-size: 22rem; line-height: 1; }
+.dm-foul-by { font-size: 4rem; font-weight: 800; }
+.dm-foul .button { background: var(--ink); color: var(--text); }
+.dm-foul .button.quiet { background: none; color: var(--ink); box-shadow: inset 0 0 0 0.3rem var(--ink); }
+.dm-foul :focus-visible { outline-color: var(--text); }
+@keyframes slam { from { transform: scale(1.25); opacity: 0; } }
+
+@media (max-aspect-ratio: 1/1) {
+  .dm { grid-template-columns: 1fr 1fr; }
+  .dm-centre { grid-column: 1 / -1; grid-row: 1; }
+}

@@ -1,0 +1,74 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        // The host (the big screen) owns the room. Anyone signed in may start a room
+        // under a free code, or delete a room that is more than 12 hours old.
+        ".read": "auth != null && data.child('meta/host').val() === auth.uid",
+        ".write": "auth != null && ((!data.exists() && newData.child('meta/host').val() === auth.uid) || data.child('meta/host').val() === auth.uid || (!newData.exists() && data.child('meta/createdAt').val() < now - 43200000))",
+        ".validate": "$code.matches(/^[A-Z]{4}$/) && newData.hasChild('meta')",
+
+        "meta": {
+          ".read": "auth != null",
+          ".validate": "newData.hasChildren(['host', 'createdAt', 'status'])",
+          "host": { ".validate": "newData.val() === auth.uid" },
+          "createdAt": { ".validate": "newData.val() === now || newData.val() === data.val()" },
+          "status": { ".validate": "newData.val() === 'menu' || newData.val() === 'lobby' || newData.val() === 'playing'" },
+          "game": { ".validate": "newData.isString() && newData.val().length <= 30" },
+          "online": { ".validate": "newData.isBoolean()" },
+          "$other": { ".validate": false }
+        },
+
+        // Everyone in the room sees who is here. A phone can only write its own entry.
+        "players": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/meta/host').exists()",
+            ".validate": "newData.hasChildren(['name', 'joinedAt', 'online'])",
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16" },
+            "team": { ".validate": "newData.val() === 'A' || newData.val() === 'B'" },
+            "joinedAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "online": { ".validate": "newData.isBoolean()" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        // What the big screen shows. Only the host writes it.
+        "state": { ".read": "auth != null" },
+
+        // Secrets for one phone: words, roles, maps. Nobody else can read them.
+        "private": {
+          "$uid": { ".read": "auth != null && auth.uid === $uid" }
+        },
+
+        // Button presses. Players add them; only the host reads and clears them.
+        "actions": {
+          "$id": {
+            ".write": "auth != null && !data.exists() && newData.exists() && root.child('rooms/' + $code + '/players/' + auth.uid).exists()",
+            ".validate": "newData.hasChildren(['uid', 'type', 'at'])",
+            "uid": { ".validate": "newData.val() === auth.uid" },
+            "type": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "at": { ".validate": "newData.val() === now" },
+            "value": { ".validate": "newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 200)" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "$other": { ".validate": false }
+      }
+    },
+
+    // Creation time of each room, so any screen can find and delete stale ones.
+    // Only the single oldest code can be looked up, never the whole list.
+    "roomIndex": {
+      ".read": "auth != null && query.orderByValue && query.limitToFirst == 1 && query.startAt == null && query.endAt == null && query.equalTo == null",
+      ".indexOn": ".value",
+      "$code": {
+        ".write": "auth != null && (newData.exists() ? newData.parent().parent().child('rooms/' + $code + '/meta/host').val() === auth.uid : !newData.parent().parent().child('rooms/' + $code).exists())",
+        ".validate": "newData.val() === newData.parent().parent().child('rooms/' + $code + '/meta/createdAt').val()"
+      }
+    },
+
+    "$other": { ".validate": false }
+  }
+}

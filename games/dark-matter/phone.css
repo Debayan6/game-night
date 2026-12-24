@@ -1,0 +1,20 @@
+.dm-phone { flex: 1; display: flex; flex-direction: column; gap: 1rem; }
+.dm-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.dm-head h1 { overflow-wrap: anywhere; min-width: 0; }
+.dm-time { font-family: var(--display); font-size: 2.4rem; line-height: 1; color: var(--sun); font-variant-numeric: tabular-nums; }
+.dm-secret { background: var(--text); color: var(--ink); border-radius: 1.4rem; padding: 1.25rem; text-align: center; }
+.dm-secret strong { display: block; font-family: var(--display); font-weight: 400; font-size: 2.1rem; line-height: 1.15; overflow-wrap: anywhere; }
+.dm-secret p { margin-top: 0.8rem; color: #b3261a; font-weight: 700; }
+.dm-secret li { font-size: 1.45rem; font-weight: 700; line-height: 1.4; }
+.dm-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 0.8rem; margin-top: auto; }
+.dm-actions .button { min-height: 6.5rem; }
+.dm-actions .right { background: var(--good); font-size: 1.9rem; }
+.huge { margin-top: auto; min-height: 9rem; font-size: 1.9rem; }
+.dm-buzz { flex: 1; min-height: 11rem; border-radius: 1.6rem; background: var(--foul); color: var(--ink); font-family: var(--display); font-size: 3.6rem; }
+.dm-buzz:active { transform: scale(0.97); }
+.dm-buzz:disabled { opacity: 0.45; }
+.dm-big { font-size: 1.5rem; margin: auto 0; }
+.dm-tally { display: flex; gap: 1.5rem; font-family: var(--display); font-size: 1.7rem; margin-top: auto; }
+.huge + .dm-tally { margin-top: 0; }
+.dm-tally span { color: var(--team); }
+.foul h1 { font-size: 3.4rem; color: var(--foul); }
