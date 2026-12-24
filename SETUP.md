@@ -55,4 +55,5 @@ Firebase's free plan allows 100 devices connected at once, 1 GB stored and about
 | "The database refused the room" | Publish the rules (step 1.3) |
 | "Anonymous sign-in is off" | Turn it on (step 1.4) |
 | "Firebase did not answer" | Check `databaseURL` in `js/config.js` |
+| The github.io address still says 404 after 5 minutes | Push any change to `main`; that starts the first build |
 | Phone can't open the page at home | Same Wi-Fi? Did you open the address from `serve.py`, not `localhost`? |
