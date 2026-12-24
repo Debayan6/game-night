@@ -5,9 +5,11 @@ const DIRS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDo
 export function moveFocus(event) {
   const dir = DIRS[event.key];
   if (!dir) return false;
+  // Left and right move a slider that has focus.
+  if (dir[0] && document.activeElement?.type === 'range') return true;
   event.preventDefault();
   const root = document.querySelector('.dialog') ?? document.body;
-  const items = [...root.querySelectorAll('button:not(:disabled), a[href]')].filter((el) => el.offsetParent);
+  const items = [...root.querySelectorAll('button:not(:disabled), a[href], input')].filter((el) => el.offsetParent);
   const from = items.includes(document.activeElement) ? document.activeElement : null;
   if (!from) {
     (root.querySelector('[data-autofocus]') ?? items[0])?.focus();

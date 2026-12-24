@@ -1,12 +1,16 @@
-// Practice mode: the "database" is one localStorage entry shared by the tabs of
+// Practice mode: the "database" lives in localStorage, shared by the tabs of
 // this browser. It copies Firebase's habits (null deletes, empties vanish).
+//
+// Each write is one entry, `path -> value`, so another tab sees all of it or
+// none, and tabs saving at once can't undo each other. Reading lays the entries
+// over each other, parents first, so a later write to a child wins.
 
-const KEY = 'gamenight.practice-db';
+const PREFIX = 'gamenight.practice/';
 const STAMP = { '.sv': 'timestamp' };
 
-const read = () => JSON.parse(localStorage.getItem(KEY) ?? '{}');
 const parts = (path) => path.split('/').filter(Boolean);
 const at = (tree, path) => parts(path).reduce((node, key) => node?.[key], tree) ?? null;
+const paths = () => Object.keys(localStorage).filter((key) => key.startsWith(PREFIX)).map((key) => key.slice(PREFIX.length));
 
 function clean(value) {
   if (value?.['.sv'] === 'timestamp') return Date.now();
@@ -25,17 +29,34 @@ function put(node, keys, value) {
   return node;
 }
 
+function read() {
+  const tree = {};
+  for (const path of paths().sort((a, b) => parts(a).length - parts(b).length)) {
+    put(tree, parts(path), JSON.parse(localStorage.getItem(PREFIX + path) ?? 'null'));
+  }
+  return tree;
+}
+
+function write(path, value) {
+  const all = paths();
+  // Deleting part of something saved as a whole needs a note that it is gone.
+  const covered = all.some((other) => path.startsWith(`${other}/`));
+  if (value === null && !covered) localStorage.removeItem(PREFIX + path);
+  else localStorage.setItem(PREFIX + path, JSON.stringify(value));
+  for (const other of all) if (other.startsWith(`${path}/`)) localStorage.removeItem(PREFIX + other);
+}
+
 export function connectLocal(profile) {
-  const channel = new BroadcastChannel(KEY);
+  const channel = new BroadcastChannel(PREFIX);
   const watchers = new Set();
   const refresh = () => { const tree = read(); for (const w of [...watchers]) w(tree); };
   channel.onmessage = refresh;
+  // The message can overtake the data it announces; this event comes with the data.
+  addEventListener('storage', (event) => { if (event.key?.startsWith(PREFIX)) refresh(); });
 
   let counter = 0;
   const update = async (changes) => {
-    const tree = read();
-    for (const [path, value] of Object.entries(changes)) put(tree, parts(path), clean(value));
-    localStorage.setItem(KEY, JSON.stringify(tree));
+    for (const [path, value] of Object.entries(changes)) write(path, clean(value));
     channel.postMessage('changed');
     queueMicrotask(refresh);
   };
@@ -54,7 +75,7 @@ export function connectLocal(profile) {
       let last;
       return watch((tree) => {
         const value = at(tree, path);
-        const json = JSON.stringify(value);
+        const json = JSON.stringify(value, (_, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
         if (json !== last) { last = json; cb(value); }
       });
     },

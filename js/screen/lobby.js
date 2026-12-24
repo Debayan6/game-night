@@ -50,7 +50,7 @@ export function lobbyView({ app, room, game, footer, practice, settings: previou
         h('p', { class: 'join-url' }, joinUrl.host + joinUrl.pathname.replace(/\/$/, '')),
         note && h('p', { class: 'note' }, note)),
       h('section', { class: 'lobby-main' },
-        h('header', {}, h('h1', {}, game.title), h('ol', { class: 'rules' }, game.rules.map((rule) => h('li', {}, rule)))),
+        h('header', {}, h('h1', {}, game.title), h('p', { class: 'kind' }, game.kind), h('ol', { class: 'rules' }, game.rules.map((rule) => h('li', {}, rule)))),
         roster, options, go)),
     footer);
 
@@ -76,13 +76,24 @@ export function lobbyView({ app, room, game, footer, practice, settings: previou
     if (!missing && (document.activeElement === document.body)) go.querySelector('button').focus();
   }
 
+  function slider(s) {
+    const value = h('output', {}, String(settings[s.key]));
+    const input = h('input', { type: 'range', min: s.range[0], max: s.range[1], value: settings[s.key], 'aria-label': s.label, 'data-key': s.key, oninput() {
+      settings[s.key] = Number(input.value);
+      value.textContent = input.value;
+      if (game.summary) options.querySelector('.summary').textContent = game.summary(settings);
+    } });
+    return h('div', { class: 'slider' }, input, value);
+  }
+
   function drawOptions() {
     render(options, (game.settings ?? []).map((s) => h('div', { class: 'setting', role: 'group', 'aria-label': s.label },
       h('span', {}, s.label),
-      h('div', { class: 'choices' }, s.options.map(([value, label]) => h('button', {
+      s.range ? slider(s) : h('div', { class: 'choices' }, s.options.map(([value, label]) => h('button', {
         'data-key': `${s.key}-${value}`, 'aria-pressed': String(settings[s.key] === value),
         onclick: () => { settings[s.key] = value; drawOptions(); },
-      }, label))))));
+      }, label))))),
+    game.summary && h('p', { class: 'summary', role: 'status' }, game.summary(settings)));
   }
 
   drawOptions();

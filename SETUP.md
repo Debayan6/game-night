@@ -21,7 +21,7 @@ These values are meant to be public, and the rules are what protect your data. G
 python3 serve.py
 ```
 
-Open the address it prints (such as `http://192.168.1.20:8000/`) on your laptop, not `localhost`, because phones can't reach that. Pick **n > 2**, then **Dark Matter**, and scan the code with a phone on the same Wi-Fi. If macOS asks whether Python may accept incoming connections, allow it.
+Open the address it prints (such as `http://192.168.1.20:8000/`) on your laptop, not `localhost`, because phones can't reach that. Pick **n > 2**, then **Tabooo**, and scan the code with a phone on the same Wi-Fi. If macOS asks whether Python may accept incoming connections, allow it.
 
 The game needs two players per team. To test with one phone, click the QR code three times: each click opens a pretend phone in a new tab.
 

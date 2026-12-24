@@ -6,6 +6,7 @@ import { orbitCanvas } from './orbits.js';
 import { HostRoom } from './room.js';
 import { lobbyView } from './lobby.js';
 import { play as sound, toggleMute, isMuted } from './sfx.js';
+import { startMusic, setMusicMood, toggleMusic, isMusicOn } from './music.js';
 
 const app = document.getElementById('app');
 const overlay = document.getElementById('overlay');
@@ -29,6 +30,7 @@ function show(next) {
   running?.destroy?.();
   running = null;
   view = next;
+  setMusicMood(view.name === 'game' ? 'game' : 'menu');
   const draw = () => {
     app.className = `view-${view.name}`;
     app.replaceChildren();
@@ -79,16 +81,17 @@ function footer() {
     h('span', {}, h('kbd', {}, '←'), h('kbd', {}, '→'), ' choose'),
     h('span', {}, h('kbd', {}, 'Enter'), ' select'),
     view.name !== 'home' && h('button', { class: 'hint', onclick: goBack }, h('kbd', {}, 'Esc'), ' back'),
-    h('button', { class: 'hint', onclick: mute, 'data-key': 'mute' }, h('kbd', {}, 'M'), h('span', { class: 'mute-label' }, isMuted() ? ' sound off' : ' sound on')),
+    h('button', { class: 'hint', onclick: music, 'data-key': 'music' }, h('kbd', {}, 'M'), h('span', { class: 'music-label' }, musicText())),
+    h('button', { class: 'hint', onclick: mute, 'data-key': 'mute' }, h('kbd', {}, 'S'), h('span', { class: 'mute-label' }, muteText())),
     room && view.name !== 'game' && h('button', { class: 'hint room-chip', onclick: confirmClose }, `Close room ${room.code} (`, h('span', { class: 'count' }, countText()), ')'));
 }
 const countText = () => { const n = room.list().length; return `${n} ${n === 1 ? 'phone' : 'phones'}`; };
 
-function mute() {
-  toggleMute();
-  const label = document.querySelector('.mute-label');
-  if (label) label.textContent = isMuted() ? ' sound off' : ' sound on';
-}
+const musicText = () => (isMusicOn() ? ' music on' : ' music off');
+const muteText = () => (isMuted() ? ' sounds off' : ' sounds on');
+const label = (cls, text) => { const el = document.querySelector(cls); if (el) el.textContent = text; };
+function music() { toggleMusic(); label('.music-label', musicText()); }
+function mute() { toggleMute(); label('.mute-label', muteText()); }
 
 function confirmClose() {
   dialog(`Close room ${room.code}?`, 'All phones are disconnected and the room is deleted.', [
@@ -134,6 +137,7 @@ function menu() {
       onclick: () => openLobby(game.id),
     },
     h('span', { class: 'game-title' }, game.title),
+    h('span', { class: 'game-kind' }, game.kind),
     h('span', { class: 'game-pitch' }, game.pitch),
     h('span', { class: 'game-meta' }, game.soon ? 'Coming soon' : game.players)))),
     footer());
@@ -226,11 +230,14 @@ async function gameView() {
 
 // ---------- input ----------
 
+addEventListener('pointerdown', startMusic);
 addEventListener('keydown', (event) => {
+  if (event.key.toLowerCase() !== 'm') startMusic();
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   if (moveFocus(event)) return;
   if (event.key === 'Escape') { event.preventDefault(); goBack(); return; }
-  if (event.key === 'm' || event.key === 'M') { mute(); return; }
+  if (event.key.toLowerCase() === 'm') { music(); return; }
+  if (event.key.toLowerCase() === 's') { mute(); return; }
   if (!overlay.firstChild) running?.key?.(event);
   // Enter with nothing focused should still do the obvious thing.
   if (event.key === 'Enter' && document.activeElement === document.body) {

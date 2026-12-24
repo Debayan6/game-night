@@ -144,7 +144,9 @@ async function draw() {
   const current = room;
   const module = phoneModules[game.id] ??= await game.phone();
   if (room !== current || !me() || room.meta.status !== 'playing' || !room.state) return;
-  render(app, module.view({ state: room.state, secret: room.secret, me: { uid: net.uid, ...me() }, players: room.players, act, button }));
+  // A game returns null to leave the page as it is, for example while someone types.
+  const page = module.view({ state: room.state, secret: room.secret, me: { uid: net.uid, ...me() }, players: room.players, act, button });
+  if (page) render(app, page);
 }
 
 // ---------- start ----------

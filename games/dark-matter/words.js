@@ -1,3 +1,5 @@
+import { drawFresh } from '../../js/deck.js';
+
 // Word: five forbidden words. Add a line to add a card.
 const EVERYDAY = `
 Umbrella: rain, wet, open, handle, weather
@@ -194,27 +196,4 @@ const parse = (text) => text.trim().split('\n').map((line) => {
 export const packs = { everyday: parse(EVERYDAY), science: parse(SCIENCE) };
 packs.mixed = [...packs.everyday, ...packs.science];
 
-const USED = 'gamenight.dark-matter.used';
-
-function shuffle(list) {
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [list[i], list[j]] = [list[j], list[i]];
-  }
-  return list;
-}
-
-// A deck of 40 cards, avoiding words this screen has drawn before until the
-// pack runs out.
-export function drawDeck(pack) {
-  const used = new Set(JSON.parse(localStorage.getItem(USED) ?? '[]'));
-  let fresh = packs[pack].filter((c) => !used.has(c.word));
-  if (fresh.length < 40) {
-    packs[pack].forEach((c) => used.delete(c.word));
-    fresh = [...packs[pack]];
-  }
-  const deck = shuffle(fresh).slice(0, 40);
-  deck.forEach((c) => used.add(c.word));
-  localStorage.setItem(USED, JSON.stringify([...used]));
-  return deck;
-}
+export const drawDeck = (pack) => drawFresh('dark-matter', packs[pack], 40, (card) => card.word);
