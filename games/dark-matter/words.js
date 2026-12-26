@@ -93,6 +93,253 @@ Lost property: found, forget, office, umbrella, missing
 Autograph: sign, famous, name, pen, celebrity
 Mosquito: bite, blood, itch, buzz, malaria
 Fridge: cold, food, kitchen, door, milk
+Pizza: cheese, Italy, slice, topping, oven
+Chocolate: sweet, brown, cocoa, bar, milk
+Ice cream: cold, cone, scoop, vanilla, summer
+Hamburger: beef, bun, fries, McDonald's, patty
+Spaghetti: pasta, Italy, long, sauce, noodles
+Banana: yellow, fruit, monkey, peel, bunch
+Egg: chicken, shell, yolk, breakfast, lay
+Cheese: milk, mouse, yellow, cow, holes
+Watermelon: green, red, seeds, summer, fruit
+Onion: cry, layers, chop, smell, vegetable
+Chilli: hot, spicy, red, pepper, mouth
+Cookie: biscuit, chocolate, bake, jar, dough
+Tea: drink, cup, bag, hot, leaves
+Salad: green, lettuce, healthy, bowl, dressing
+Soup: spoon, bowl, hot, liquid, starter
+Chopsticks: eat, China, wood, two, sushi
+Spoon: fork, knife, soup, stir, cutlery
+Kettle: boil, water, tea, hot, kitchen
+Microwave: heat, food, oven, minutes, beep
+Toaster: bread, pop, breakfast, brown, slices
+Restaurant: eat, waiter, menu, food, table
+Waiter: restaurant, serve, tip, order, tray
+Barbecue: grill, meat, outside, summer, charcoal
+Leftovers: food, fridge, yesterday, eat, remaining
+Diet: lose, weight, eat, healthy, calories
+Elephant: trunk, big, grey, tusks, animal
+Giraffe: neck, tall, Africa, spots, animal
+Monkey: banana, climb, tree, tail, swing
+Lion: king, mane, roar, jungle, cat
+Cow: milk, farm, moo, grass, beef
+Shark: teeth, sea, fin, attack, Jaws
+Snake: long, poison, slither, hiss, legs
+Butterfly: caterpillar, wings, flutter, insect, colourful
+Parrot: bird, talk, repeat, pirate, colourful
+Owl: night, bird, wise, eyes, hoot
+Turtle: shell, slow, green, sea, ninja
+Frog: green, jump, pond, croak, prince
+Rabbit: ears, carrot, hop, hole, bunny
+Puppy: dog, young, cute, bark, pet
+Aquarium: fish, tank, glass, water, visit
+Zoo: animals, cage, visit, lion, tickets
+Doctor: hospital, sick, medicine, nurse, patient
+Firefighter: burn, truck, hose, ladder, rescue
+Teacher: school, class, students, learn, lesson
+Pilot: plane, fly, captain, cockpit, airport
+Chef: cook, kitchen, restaurant, food, hat
+Barber: hair, cut, shave, scissors, beard
+Plumber: pipes, water, leak, toilet, fix
+Farmer: animals, field, tractor, crops, cows
+Judge: court, law, guilty, wig, decide
+Lifeguard: swim, pool, beach, save, drown
+Clown: circus, funny, red, nose, makeup
+Spy: secret, agent, Bond, undercover, watch
+Queen: king, crown, royal, England, woman
+Boss: work, job, manager, office, charge
+Neighbour: next, door, house, live, street
+Grandmother: old, mum, family, knit, parent
+Twins: two, same, identical, born, brother
+Baby: small, cry, born, nappy, child
+Hospital: doctor, sick, nurse, ambulance, bed
+Airport: plane, fly, luggage, terminal, passport
+Supermarket: food, buy, trolley, shop, aisle
+Cinema: film, screen, popcorn, watch, tickets
+Museum: old, art, history, visit, exhibits
+Beach: sand, sea, sun, swim, towel
+Swimming pool: water, dive, chlorine, lanes, wet
+Playground: children, swing, slide, park, school
+Prison: jail, crime, locked, cell, guard
+Hotel: stay, room, night, reception, holiday
+Castle: king, old, moat, tower, knight
+Bridge: river, cross, over, London, water
+Taxi: car, driver, yellow, fare, ride
+Train: tracks, station, travel, carriage, tickets
+Ambulance: hospital, siren, emergency, sick, vehicle
+Motorbike: two, wheels, helmet, ride, fast
+Helicopter: fly, blades, pilot, spin, air
+Traffic jam: cars, stuck, road, slow, wait
+Map: directions, find, country, paper, Google
+Tent: camp, sleep, outside, poles, zip
+Camera: photo, picture, lens, take, film
+Television: watch, screen, remote, programme, channel
+Remote control: TV, buttons, channel, batteries, sofa
+Newspaper: read, daily, print, headline, journalist
+Telephone: call, ring, speak, number, mobile
+Selfie: photo, phone, yourself, camera, stick
+Email: send, computer, message, inbox, address
+Keyboard: type, letters, computer, piano, fingers
+Battery: charge, power, phone, empty, energy
+Video game: play, console, controller, screen, PlayStation
+Emoji: smiley, face, text, phone, yellow
+Washing machine: clothes, clean, spin, laundry, dirty
+Vacuum cleaner: dust, floor, carpet, suck, noise
+Scissors: cut, paper, rock, sharp, hair
+Pencil: write, draw, lead, sharpen, wood
+Glasses: eyes, see, wear, read, lenses
+Watch: time, wrist, clock, look, wear
+Key: lock, door, open, metal, lose
+Candle: wax, light, flame, birthday, burn
+Blanket: bed, warm, cover, sleep, cold
+Sofa: sit, couch, living room, cushions, comfortable
+Carpet: floor, rug, magic, soft, red
+Curtain: window, close, pull, theatre, fabric
+Bathtub: water, wash, bubbles, shower, duck
+Shampoo: hair, wash, shower, bottle, bubbles
+Perfume: smell, spray, bottle, nice, wear
+Lipstick: makeup, mouth, red, kiss, wear
+High heels: shoes, women, tall, walk, feet
+Socks: feet, shoes, pair, wear, lost
+Pyjamas: sleep, bed, wear, night, clothes
+Umpire: referee, cricket, tennis, decide, rules
+Football: kick, goal, pitch, team, World Cup
+Cricket: bat, ball, wicket, insect, runs
+Tennis: racket, ball, net, Wimbledon, court
+Basketball: hoop, tall, bounce, dunk, NBA
+Golf: hole, club, ball, green, Tiger Woods
+Bowling: pins, strike, ball, lane, shoes
+Swimming: water, pool, stroke, float, goggles
+Yoga: stretch, mat, pose, relax, breathe
+Skiing: snow, mountain, slope, poles, winter
+Surfing: wave, board, sea, beach, internet
+Olympics: rings, gold, sport, medal, four years
+Medal: gold, win, silver, neck, Olympics
+Dancing: music, move, feet, club, partner
+Guitar: strings, play, rock, music, instrument
+Drums: sticks, beat, hit, band, loud
+Concert: music, live, band, stage, tickets
+Theatre: stage, actor, play, curtain, watch
+Joke: laugh, funny, tell, humour, punchline
+Rainbow: colours, arch, sky, seven, gold
+Snow: white, cold, winter, flakes, fall
+Island: water, desert, sea, beach, surrounded
+Desert: sand, hot, camel, dry, Sahara
+Jungle: trees, animals, Tarzan, rain, forest
+Halloween: costume, pumpkin, October, trick, scary
+Santa Claus: Christmas, presents, beard, red, reindeer
+Holiday: travel, relax, summer, work, beach
+Honeymoon: wedding, couple, trip, after, romantic
+First date: dinner, nervous, meet, romantic, couple
+Kiss: lips, love, mouth, cheek, romantic
+Hug: arms, squeeze, friend, love, around
+Nightmare: dream, sleep, scary, bad, wake
+Snoring: sleep, loud, nose, noise, night
+Headache: pain, tablet, hurt, brain, aspirin
+Hangover: drink, alcohol, morning, headache, party
+Diary: secret, write, day, book, private
+Lottery: win, numbers, money, ticket, lucky
+Monopoly: board, game, money, property, dice
+Hide-and-seek: find, count, game, children, look
+Zombie: dead, brains, walk, bite, film
+Dragon: fire, wings, myth, breathe, green
+Mermaid: fish, tail, sea, woman, Ariel
+Superhero: cape, save, powers, Batman, mask
+Bank robbery: money, steal, mask, gun, police
+Secret: tell, hide, whisper, nobody, know
+Promise: keep, break, swear, word, pinky
+Lie: truth, false, tell, Pinocchio, dishonest
+Dream: sleep, night, imagine, wish, bed
+Wish: want, genie, star, hope, birthday
+Luck: chance, clover, thirteen, good, bad
+Surprise: party, unexpected, shock, gift, sudden
+Mistake: wrong, error, fix, oops, learn
+Excuse: reason, late, sorry, dog, homework
+Rumour: gossip, spread, hear, true, talk
+Argument: fight, shout, disagree, angry, couple
+Compliment: nice, say, praise, thank, flattering
+Advice: help, give, tell, suggest, problem
+Friend: best, like, buddy, know, enemy
+Stranger: unknown, person, danger, meet, talk
+Enemy: hate, friend, fight, against, opponent
+Hero: brave, save, villain, cape, rescue
+Coward: scared, brave, run, chicken, afraid
+Genius: clever, smart, Einstein, brain, IQ
+Celebrity: famous, star, film, fans, red carpet
+Jealous: envy, green, want, partner, feeling
+Lazy: work, sofa, tired, nothing, couch potato
+Nervous: anxious, exam, sweat, worried, calm
+Angry: mad, red, shout, furious, temper
+Shy: quiet, talk, timid, blush, confident
+Proud: lion, achievement, happy, feel, parents
+Bored: nothing, dull, interesting, yawn, tired
+Lonely: alone, friends, sad, single, nobody
+Hungry: food, eat, stomach, starving, full
+Thirsty: drink, water, dry, mouth, desert
+Clumsy: fall, drop, trip, careful, awkward
+Greedy: more, want, money, selfish, share
+Stubborn: mule, change, mind, refuse, no
+Polite: please, thank, manners, rude, kind
+Brave: courage, afraid, hero, scared, lion
+Curious: cat, ask, wonder, questions, know
+Expensive: money, cost, cheap, price, much
+Broken: fix, repair, glass, heart, smash
+Empty: full, nothing, inside, glass, space
+Heavy: weight, light, lift, metal, kilos
+Slippery: wet, ice, fall, soap, floor
+Invisible: see, ghost, hidden, cloak, transparent
+Famous: known, celebrity, star, everyone, popular
+Borrow: lend, return, take, book, money
+Steal: thief, take, rob, money, crime
+Hide: seek, find, behind, see, secret
+Chase: run, catch, after, police, follow
+Climb: mountain, up, tree, ladder, rope
+Whistle: lips, blow, sound, referee, tune
+Tickle: laugh, feet, feather, touch, fingers
+Scratch: itch, nails, cat, back, skin
+Apologise: sorry, say, wrong, forgive, mistake
+Forget: remember, memory, mind, lose, birthday
+Guess: answer, know, try, right, maybe
+Cheat: exam, copy, rules, partner, unfair
+Flirt: wink, like, smile, date, chat
+Complain: moan, unhappy, customer, bad, service
+Celebrate: party, birthday, happy, champagne, win
+Gossip: talk, rumour, people, secrets, neighbours
+Bargain: cheap, price, sale, deal, haggle
+Shopping: buy, mall, clothes, bags, money
+Cooking: kitchen, food, chef, recipe, make
+Cleaning: dirty, tidy, house, dust, mop
+Gardening: plants, flowers, dig, outside, grow
+Driving: car, wheel, road, licence, steer
+Fishing: rod, catch, boat, bait, hook
+Camping: tent, sleep, outside, woods, fire
+Painting: brush, art, picture, colour, wall
+Interview: job, questions, nervous, suit, answer
+Exam: test, school, pass, study, fail
+Meeting: work, office, talk, boss, Zoom
+Weekend: Saturday, Sunday, days, relax, Friday
+Monday: week, first, work, Sunday, Tuesday
+Midnight: twelve, clock, late, Cinderella, dark
+Yesterday: tomorrow, before, today, past, Beatles
+Salary: money, job, month, paid, earn
+Tax: money, government, pay, income, percent
+Discount: price, sale, cheap, percent, off
+Receipt: buy, paper, shop, proof, refund
+Rent: flat, pay, month, landlord, house
+Traffic: cars, road, jam, busy, light
+Accident: crash, car, purpose, mistake, happen
+Emergency: urgent, call, ambulance, police, exit
+Shortcut: quick, way, route, faster, keyboard
+Nickname: call, short, friends, real, given
+Tradition: culture, old, family, custom, every year
+Competition: win, prize, against, race, enter
+Revenge: back, sweet, payback, angry, hurt
+Freedom: liberty, prison, choose, America, bird
+Silence: quiet, noise, sound, hear, library
+Shadow: dark, light, follow, sun, Peter Pan
+Smile: happy, teeth, face, mouth, photo
+Fashion: clothes, style, trend, model, Paris
+Fever: hot, temperature, sick, thermometer, dance
 `;
 
 const SCIENCE = `
@@ -157,7 +404,7 @@ Doppler effect: siren, frequency, sound, moving, shift
 Resonance: frequency, vibrate, swing, bridge, amplitude
 Pendulum: swing, clock, string, back, Foucault
 Superconductor: resistance, cold, zero, current, magnet
-Semiconductor: silicon, chip, transistor, conduct, electronics
+Semiconductor: silicon, chip, transistor, computer, electronics
 Radioactivity: decay, Curie, uranium, Geiger, nuclear
 Half-life: decay, radioactive, time, carbon, fifty percent
 Nuclear fusion: Sun, hydrogen, helium, energy, combine
@@ -194,6 +441,8 @@ const parse = (text) => text.trim().split('\n').map((line) => {
 });
 
 export const packs = { everyday: parse(EVERYDAY), science: parse(SCIENCE) };
-packs.mixed = [...packs.everyday, ...packs.science];
+// Mixed is everyday words plus the few science cards that everybody knows.
+const FAMILIAR = ['Telescope', 'Mars', 'Gravity', 'Magnet', 'Laser', 'DNA', 'Virus', 'Microscope', 'Thermometer', 'Evolution', 'Infinity', 'Probability'];
+packs.mixed = [...packs.everyday, ...packs.science.filter((card) => FAMILIAR.includes(card.word))];
 
 export const drawDeck = (pack) => drawFresh('dark-matter', packs[pack], 40, (card) => card.word);
