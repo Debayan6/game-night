@@ -1,7 +1,8 @@
 import { h, render } from '../../js/dom.js';
 import { drawDeck } from './words.js';
 
-const FOUL_PAUSE = 6000;  // time to argue before a foul stands
+const UNDO = 5000;        // how long a foul can be taken back; play goes on meanwhile
+const DEAF = 1200;        // after a foul, ignore a second buzz that was meant for the same slip
 const GRACE = 400;        // a tap at 0.1 s left still has to travel
 const GIVER_WAIT = 6000;  // how long to wait for a clue-giver who dropped out
 const other = (team) => (team === 'A' ? 'B' : 'A');
@@ -12,8 +13,9 @@ export function start({ room, net, app, settings, saved, save, sound, again, men
     phase: 'ready', // ready -> play <-> foul -> ready ... -> over
     team: 'A', turn: 1, turns: settings.turns * 2, score: { A: 0, B: 0 },
     giver: null, gave: {}, deck: [], cardId: Math.floor(Math.random() * 1e9), card: null, // ids differ between games
-    endsAt: 0, left: 0, results: [], lastTeam: null, foul: null,
+    endsAt: 0, results: [], lastTeam: null, foul: null,
   };
+  if (g.phase === 'foul') Object.assign(g, { phase: 'play', foul: null, endsAt: net.now() + g.left }); // saved by an older version
   let giverGoneSince = 0;
   let lastSecond = null;
   let flash = null; // which score just changed
@@ -22,9 +24,8 @@ export function start({ room, net, app, settings, saved, save, sound, again, men
 
   function commit() {
     const { phase, team, turn, turns, score, giver, cardId, endsAt, results, foul } = g;
-    const live = phase === 'play' || phase === 'foul';
     const secrets = {};
-    if (live) {
+    if (phase === 'play') {
       // The card goes to the clue-giver and the opposing team, never to the guessers.
       for (const p of room.list({ offline: true })) {
         if (p.uid === giver || p.team === other(team)) secrets[p.uid] = { cardId, ...g.card };
@@ -71,6 +72,7 @@ export function start({ room, net, app, settings, saved, save, sound, again, men
   function endTurn() {
     g.results.push({ word: g.card.word, kind: 'late' });
     g.card = null;
+    g.foul = null;
     g.lastTeam = g.team;
     sound('end');
     // A tie goes to one more turn each.
@@ -87,43 +89,45 @@ export function start({ room, net, app, settings, saved, save, sound, again, men
     commit();
   }
 
-  function resume(stands) {
-    if (g.phase !== 'foul') return;
-    if (stands) settle('foul');
+  // A buzz counts at once: the point, a new card, and the clock never stops.
+  function callFoul(uid) {
+    g.foul = { id: g.cardId, by: uid, name: name(uid), at: net.now(), index: g.results.length };
+    settle('foul');
+    sound('foul');
+    showFoul();
+    commit();
+  }
+
+  function undoFoul() {
+    if (g.phase !== 'play' || !g.foul) return;
+    g.score[other(g.team)]--;
+    g.results[g.foul.index].kind = 'skip';
     g.foul = null;
-    g.phase = 'play';
-    g.endsAt = net.now() + g.left;
+    burst?.remove();
     commit();
   }
 
   function action({ uid, type, value }) {
     const isGiver = uid === g.giver;
     if (type === 'begin' && isGiver) return beginTurn();
-    if (value !== g.cardId) return; // about a card that is already gone
-    if (g.phase === 'foul' && type === 'takeback' && uid === g.foul.by) return resume(false);
-    if (g.phase !== 'play') return;
+    if (type === 'takeback' && uid === g.foul?.by && value === g.foul.id) return undoFoul();
+    if (value !== g.cardId || g.phase !== 'play') return; // about a card that is already gone
+    const sinceFoul = net.now() - (g.foul?.at ?? 0);
+    if (sinceFoul < 400) return; // nobody has read the new card yet
     if (type === 'right' && isGiver) { settle('right'); sound('good'); commit(); }
     if (type === 'skip' && isGiver) { settle('skip'); sound('skip'); commit(); }
-    if (type === 'buzz' && room.players[uid].team === other(g.team)) {
-      const now = net.now();
-      g.left = Math.max(1000, g.endsAt - now);
-      g.phase = 'foul';
-      g.foul = { by: uid, name: name(uid), until: now + FOUL_PAUSE };
-      sound('foul');
-      commit();
-    }
+    if (type === 'buzz' && sinceFoul > DEAF && room.players[uid].team === other(g.team)) callFoul(uid);
   }
 
   function tick() {
     const now = net.now();
     if (g.phase === 'play') {
+      if (g.foul && now > g.foul.at + UNDO) { g.foul = null; commit(); }
       const left = g.endsAt - now;
       const second = Math.ceil(left / 1000);
       if (second !== lastSecond && second <= 10 && second > 0) sound('tick');
       lastSecond = second;
       if (left < -GRACE) endTurn();
-    } else if (g.phase === 'foul' && now >= g.foul.until) {
-      resume(true);
     } else if (g.phase === 'ready') {
       if (room.players[g.giver]?.online) giverGoneSince = 0;
       else {
@@ -159,7 +163,7 @@ export function start({ room, net, app, settings, saved, save, sound, again, men
     const arcs = svg.querySelectorAll('.glow, .arc');
     cancelAnimationFrame(stopRing);
     const paint = () => {
-      const left = Math.max(0, g.phase === 'foul' ? g.left : g.phase === 'play' ? g.endsAt - net.now() : settings.seconds * 1000);
+      const left = Math.max(0, g.phase === 'play' ? g.endsAt - net.now() : settings.seconds * 1000);
       number.textContent = Math.ceil(left / 1000);
       arcs.forEach((arc) => arc.setAttribute('stroke-dashoffset', RING * (1 - Math.min(1, left / (settings.seconds * 1000)))));
       box.classList.toggle('low', g.phase === 'play' && left <= 10_000);
@@ -206,21 +210,25 @@ export function start({ room, net, app, settings, saved, save, sound, again, men
       h('p', { class: 'dm-sub' }, `${name(g.giver)} is giving clues to `, h('strong', { class: `team-${g.team}` }, `Team ${g.team}`)),
       !room.players[g.giver]?.online && h('p', { class: 'dm-warning' }, `${name(g.giver)}’s phone dropped out. Waiting for it to reconnect.`),
       wordList(),
+      g.foul && h('button', { class: 'button quiet dm-undo', 'data-key': 'undo', onclick: undoFoul }, 'Not a foul? Undo'),
     ];
   }
 
-  // The word stays hidden here: if the foul is overruled, play goes on with it.
-  const foulCard = () => h('div', { class: 'dm-foul', role: 'alert' },
-    h('p', { class: 'dm-foul-word' }, 'Foul!'),
-    h('p', { class: 'dm-foul-by' }, `${g.foul.name} buzzed`),
-    h('div', { class: 'row' },
-      h('button', { class: 'button', 'data-key': 'stands', 'data-autofocus': true, onclick: () => resume(true) }, 'Foul stands'),
-      h('button', { class: 'button quiet', 'data-key': 'overrule', onclick: () => resume(false) }, 'Overrule')));
+  // Slams over the page for a moment. It sits outside the page, so redrawing
+  // does not cut it short, and clicks go straight through it.
+  let burst = null;
+  function showFoul() {
+    burst?.remove();
+    const mine = burst = h('div', { class: 'dm-foul', role: 'alert' },
+      h('p', { class: 'dm-foul-word' }, 'Foul!'),
+      h('p', { class: 'dm-foul-by' }, `${g.foul.name} buzzed. 1 point to Team ${other(g.team)}`));
+    document.body.append(mine);
+    setTimeout(() => mine.remove(), 1000);
+  }
 
   function draw() {
     render(app, h('div', { class: `dm dm-${g.phase}` },
-      side('A'), h('section', { class: 'dm-centre' }, centre()), side('B'),
-      g.phase === 'foul' && foulCard()));
+      side('A'), h('section', { class: 'dm-centre' }, centre()), side('B')));
     flash = null;
   }
 
@@ -237,6 +245,6 @@ export function start({ room, net, app, settings, saved, save, sound, again, men
       g.gave[to] = g.gave[from] ?? 0;
       commit();
     },
-    destroy() { clearInterval(timer); cancelAnimationFrame(stopRing); },
+    destroy() { clearInterval(timer); cancelAnimationFrame(stopRing); burst?.remove(); },
   };
 }

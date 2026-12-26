@@ -17,4 +17,3 @@
 .dm-tally { display: flex; gap: 1.5rem; font-family: var(--display); font-size: 1.7rem; margin-top: auto; }
 .huge + .dm-tally { margin-top: 0; }
 .dm-tally span { color: var(--team); }
-.foul h1 { font-size: 3.4rem; color: var(--foul); }

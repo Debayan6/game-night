@@ -10,9 +10,10 @@ const head = (title, right) => h('header', { class: 'dm-head' }, h('h1', {}, tit
 
 let buzzed = null; // card id we already buzzed on, for instant feedback
 
-export function view({ state, secret, me, act, button, now }) {
+let wake = 0;
+
+export function view({ state, secret, me, act, button, now, redraw }) {
   const clock = () => countdown(state.endsAt, now, 'dm-time');
-  if (state.phase === 'foul') buzzed = null; // after a take-back the same card can be buzzed again
   const isGiver = state.giver === me.uid;
   const guessing = state.team === me.team;
   const score = h('p', { class: 'dm-tally' }, h('span', { class: 'team-A' }, `A ${state.score.A}`), h('span', { class: 'team-B' }, `B ${state.score.B}`));
@@ -37,15 +38,14 @@ export function view({ state, secret, me, act, button, now }) {
 
   const mine = secret?.cardId === state.cardId ? secret : null;
 
-  if (state.phase === 'foul') {
-    const byMe = state.foul.by === me.uid;
-    return h('div', { class: 'dm-phone foul' }, head('Foul!'), h('p', {}, byMe ? 'You buzzed.' : `${state.foul.name} buzzed.`),
-      mine && card(mine),
-      byMe && button('Take it back', () => act('takeback', state.cardId), { class: 'button quiet', 'data-key': 'takeback' }));
-  }
+  // Just after a foul everybody has a new card, so the buzzer rests for a moment.
+  const rest = state.foul ? state.foul.at + 1300 - now() : 0;
+  const fresh = rest > 0;
+  clearTimeout(wake);
+  if (fresh) wake = setTimeout(redraw, Math.min(rest, 1300) + 20);
 
   if (isGiver) {
-    return h('div', { class: 'dm-phone' }, head('Describe', clock(state)), mine ? card(mine) : h('p', {}, 'Next card…'),
+    return h('div', { class: 'dm-phone' }, head(fresh ? 'Foul! Next' : 'Describe', clock(state)), mine ? card(mine) : h('p', {}, 'Next card…'),
       h('div', { class: 'dm-actions' },
         button('Pass', () => act('skip', state.cardId), { class: 'button quiet', disabled: !mine, 'data-key': 'skip' }),
         button('Got it!', () => act('right', state.cardId), { class: 'button right', disabled: !mine, 'data-key': 'right' })));
@@ -66,5 +66,6 @@ export function view({ state, secret, me, act, button, now }) {
     act('buzz', state.cardId);
   };
   return h('div', { class: 'dm-phone' }, head(`Catch ${state.giverName}`, clock(state)), mine ? card(mine) : h('p', {}, 'Next card…'),
-    h('button', { type: 'button', class: 'dm-buzz', 'data-key': 'buzz', disabled: !mine || done, onpointerdown: buzz, onclick: buzz }, done ? 'Buzzed!' : 'Buzz'));
+    h('button', { type: 'button', class: 'dm-buzz', 'data-key': 'buzz', disabled: !mine || done || fresh, onpointerdown: buzz, onclick: buzz }, fresh ? 'Foul!' : done ? 'Buzzed!' : 'Buzz'),
+    state.foul?.by === me.uid && button('Take it back', () => act('takeback', state.foul.id), { class: 'button quiet', 'data-key': 'takeback' }));
 }
