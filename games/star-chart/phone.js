@@ -1,4 +1,5 @@
 import { h } from '../../js/dom.js';
+import { clock } from '../../js/clock.js';
 import { clueForm, countText } from './clue.js';
 
 let picked = []; // squares tapped, in order, waiting for "Flip"
@@ -6,8 +7,9 @@ let turn = null;
 
 const left = (state) => h('p', { class: 'sc-tally' }, ['A', 'B'].map((team) => h('span', { class: `team-${team}` }, `${team}: ${state.left[team]} left`)));
 
-export function view({ state, secret, me, act, button }) {
+export function view({ state, secret, me, act, button, now }) {
   if (turn !== state.turn || state.phase !== 'guess') { picked = []; turn = state.turn; }
+  const top = (title) => h('header', { class: 'sc-top' }, h('h1', {}, title), state.endsAt > 0 && clock(state.endsAt, now));
   const mine = state.masters?.[me.team] === me.uid;
   const myTurn = state.team === me.team;
 
@@ -20,7 +22,7 @@ export function view({ state, secret, me, act, button }) {
       h('p', {}, mine ? 'In a moment your phone shows the secret map. Keep it to yourself.' : 'The clue-masters are about to get the map.'));
   }
   if (!mine) {
-    return h('div', { class: 'sc-phone' }, h('h1', {}, myTurn ? 'Your team’s turn' : `Team ${state.team}’s turn`), !state.clue && state.note && h('p', {}, state.note),
+    return h('div', { class: 'sc-phone' }, top(myTurn ? 'Your team’s turn' : `Team ${state.team}’s turn`), !state.clue && state.note && h('p', {}, state.note),
       h('p', { class: 'sc-big' }, state.clue ? `Clue: ${state.clue.word}, ${countText(state.clue.n)}` : `${state.masterNames[state.team]} is thinking of a clue.`), left(state));
   }
   if (!secret) return h('div', { class: 'sc-phone' }, h('p', {}, 'Getting the map…'));
@@ -36,7 +38,7 @@ export function view({ state, secret, me, act, button }) {
     else if (picked.length < state.guesses) picked.push(i);
     redraw();
   };
-  const redraw = () => document.querySelector('.sc-phone')?.replaceWith(view({ state, secret, me, act, button }));
+  const redraw = () => document.querySelector('.sc-phone')?.replaceWith(view({ state, secret, me, act, button, now }));
   const map = h('div', { class: 'sc-map' }, state.words.map((word, i) => h('button', {
     type: 'button', class: `is-${secret.map[i]}${state.shown[i] ? ' found' : ''}${picked.includes(i) ? ' armed' : ''}${word.length > 8 ? ' long' : ''}`,
     disabled: !canFlip || !!state.shown[i], 'aria-pressed': String(picked.includes(i)), onclick: () => toggle(i),
@@ -59,7 +61,7 @@ export function view({ state, secret, me, act, button }) {
         : `${state.words[wrong]} isn’t your star. Flipping it ends your turn.`;
 
   return h('div', { class: 'sc-phone' },
-    h('h1', {}, canFlip ? `${state.clue.word}, ${countText(state.clue.n)}` : `Team ${state.team}’s turn`), map, key,
+    top(canFlip ? `${state.clue.word}, ${countText(state.clue.n)}` : `Team ${state.team}’s turn`), map, key,
     canFlip
       ? [h('p', { class: 'sc-hint' }, hint),
         h('div', { class: 'sc-actions' },

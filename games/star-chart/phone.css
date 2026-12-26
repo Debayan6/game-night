@@ -1,5 +1,8 @@
 .sc-phone { flex: 1; display: flex; flex-direction: column; gap: 0.8rem; }
 .sc-phone h1 { font-size: 1.8rem; overflow-wrap: anywhere; }
+.sc-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.sc-top h1 { min-width: 0; }
+.sc-top .low { color: #ff8374; }
 .sc-map { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.3rem; margin: 0 -0.6rem; }
 .sc-map button { min-width: 0; height: 3.1rem; border-radius: 0.5rem; font-size: 0.82rem; font-weight: 800; letter-spacing: -0.01em; }
 .sc-map .long { font-size: 0.7rem; }

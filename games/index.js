@@ -50,8 +50,8 @@ export const games = [
     rules: [
       'Only the two clue-masters need a phone. Theirs shows a secret map of the stars.',
       'They give one word and a number: how many squares the clue fits.',
-      'Your team says its words, the clue-master flips them: at most the number plus one.',
-      'A wrong word ends the turn. The black hole loses the game.',
+      'Your team says words, the clue-master flips them: up to the number plus one.',
+      'A wrong word or no time left ends the turn. The black hole loses the game.',
     ],
     ready(players) {
       const missing = ['A', 'B'].filter((t) => !players.some((p) => p.team === t));
@@ -60,6 +60,7 @@ export const games = [
     },
     settings: [
       { key: 'pack', label: 'Words', initial: 'mixed', options: [['mixed', 'Mixed'], ['everyday', 'Everyday'], ['science', 'Science']] },
+      { key: 'seconds', label: 'Seconds to guess', initial: 90, options: [[30, '30'], [60, '60'], [90, '90'], [120, '120'], [180, '180'], [0, 'Off']] },
     ],
     screen: () => import('./star-chart/screen.js'),
     phone: () => import('./star-chart/phone.js'),

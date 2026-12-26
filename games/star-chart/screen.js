@@ -1,17 +1,24 @@
 import { h, render } from '../../js/dom.js';
 import { drawFresh, shuffle } from '../../js/deck.js';
+import { clock, showTime } from '../../js/clock.js';
 import { packs } from './words.js';
 import { readClue, countText } from './clue.js';
 
 // What a square hides: A or B (a team's star), O (empty space), X (black hole).
 const FIRST = 9; // the starting team has one more star to find: 9, 8, 7 empty, 1 black hole
+const GRACE = 400;  // a flip sent at 0.1 s left still has to travel
+const RESUME = 15000; // after this screen reloads, a team gets at least this long
 const other = (team) => (team === 'A' ? 'B' : 'A');
 const HIDES = { A: 'Team A star', B: 'Team B star', O: 'Empty space', X: 'Black hole' };
 
-export function start({ room, app, settings, saved, save, sound, again, menu }) {
+export function start({ room, net, app, settings, saved, save, sound, again, menu }) {
   const g = saved ?? deal();
   g.right ??= [];       // squares flipped for the latest clue: these get a tick,
   g.wrong ??= null;     // and the one that ended the turn gets a cross
+  const limit = (settings.seconds ?? 0) * 1000; // time to guess, 0 for no clock
+  g.endsAt ??= 0;       // when the guessing time is up, 0 while no clock runs
+  if (saved && g.endsAt) g.endsAt = Math.max(g.endsAt, net.now() + RESUME);
+  let lastSecond = null;
   let armed = null;     // square chosen once; choosing it again flips it
   let justFlipped = [];
 
@@ -21,7 +28,7 @@ export function start({ room, app, settings, saved, save, sound, again, menu }) 
     return {
       phase: 'masters', // masters -> clue <-> guess -> over
       team, turn: 1, map: map.join(''), words: drawFresh('star-chart', packs[settings.pack], 25),
-      shown: Array(25).fill(''), masters: {}, clue: null, guesses: 0, made: 0, note: '', winner: null, hole: false,
+      shown: Array(25).fill(''), masters: {}, clue: null, guesses: 0, made: 0, endsAt: 0, note: '', winner: null, hole: false,
     };
   }
 
@@ -58,6 +65,7 @@ export function start({ room, app, settings, saved, save, sound, again, menu }) 
     g.turn++;
     g.phase = 'clue';
     g.clue = null;
+    g.endsAt = 0;
     armed = null;
     commit();
   }
@@ -66,7 +74,7 @@ export function start({ room, app, settings, saved, save, sound, again, menu }) 
   function stop() { if (g.phase === 'guess' && g.made) endTurn(`Team ${g.team} stopped there.`); }
 
   function finish(winner, hole = false) {
-    Object.assign(g, { phase: 'over', winner, hole });
+    Object.assign(g, { phase: 'over', winner, hole, endsAt: 0 });
     armed = null;
     sound(hole ? 'foul' : 'win');
     commit();
@@ -123,6 +131,7 @@ export function start({ room, app, settings, saved, save, sound, again, menu }) 
       g.right = [];
       g.wrong = null;
       g.phase = 'guess';
+      g.endsAt = limit && net.now() + limit;
       sound('join');
       commit();
     }
@@ -130,7 +139,33 @@ export function start({ room, app, settings, saved, save, sound, again, menu }) 
     if (type === 'end') stop();
   }
 
+  function tick() {
+    if (!g.endsAt) return;
+    const ms = g.endsAt - net.now();
+    if (ms < -GRACE) {
+      sound('end');
+      return endTurn(`Time ran out for Team ${g.team}.`);
+    }
+    const second = Math.ceil(ms / 1000);
+    if (second !== lastSecond && second <= 10 && second > 0) sound('tick');
+    lastSecond = second;
+    drain();
+  }
+
   // ---------- drawing ----------
+
+  // The bar beside "End turn". It waits, full, until the clue is given.
+  const timer = () => limit > 0 && g.phase !== 'over' && h('div', { class: `sc-timer team-${g.team}`, role: 'timer', 'aria-label': 'Time left to guess' },
+    h('div', { class: 'sc-track' }, h('div', { class: 'sc-bar' })),
+    g.endsAt ? clock(g.endsAt, net.now, 'sc-time') : h('span', { class: 'sc-time' }, showTime(limit)));
+
+  function drain() {
+    const box = app.querySelector('.sc-timer');
+    if (!box) return;
+    const ms = g.endsAt ? Math.max(0, g.endsAt - net.now()) : limit;
+    box.querySelector('.sc-bar').style.transform = `scaleX(${Math.min(1, ms / limit)})`;
+    box.classList.toggle('low', ms <= 10_000);
+  }
 
   const side = (team) => h('section', { class: `sc-side team-${team}${g.phase !== 'over' && g.team === team ? ' active' : ''}` },
     h('p', { class: 'sc-left' }, String(left(team))),
@@ -171,8 +206,9 @@ export function start({ room, app, settings, saved, save, sound, again, menu }) 
       h('div', { class: 'sc-grid' }, g.words.map(square)),
       h('div', { class: 'row sc-foot' }, g.phase === 'over'
         ? [h('button', { class: 'button', 'data-key': 'again', 'data-autofocus': true, onclick: again }, 'Play again'), h('button', { class: 'button quiet', 'data-key': 'menu', onclick: menu }, 'Other games')]
-        : h('button', { class: 'button quiet', 'data-key': 'end', disabled: g.phase !== 'guess' || !g.made, onclick: stop }, 'End turn'))));
+        : [h('button', { class: 'button quiet', 'data-key': 'end', disabled: g.phase !== 'guess' || !g.made, onclick: stop }, 'End turn'), timer()])));
     justFlipped = [];
+    drain();
   }
 
   chooseMaster('A');
@@ -180,6 +216,7 @@ export function start({ room, app, settings, saved, save, sound, again, menu }) 
   // With one phone per team there is nobody to choose between.
   if (g.phase === 'masters' && ['A', 'B'].every((team) => room.list({ team }).length === 1)) begin();
   else commit();
+  const ticker = setInterval(tick, 100);
 
   return {
     action,
@@ -191,5 +228,6 @@ export function start({ room, app, settings, saved, save, sound, again, menu }) 
       for (const team of ['A', 'B']) if (g.masters[team] === from) g.masters[team] = to;
       commit();
     },
+    destroy() { clearInterval(ticker); },
   };
 }

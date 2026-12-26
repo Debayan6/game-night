@@ -6,7 +6,9 @@ export const showTime = (ms) => {
 export function runClocks(now) {
   setInterval(() => {
     for (const el of document.querySelectorAll('[data-ends]')) {
-      const text = showTime(Number(el.dataset.ends) - now());
+      const left = Number(el.dataset.ends) - now();
+      el.classList.toggle('low', left <= 10_000);
+      const text = showTime(left);
       if (el.textContent !== text) el.textContent = text;
     }
   }, 100);
