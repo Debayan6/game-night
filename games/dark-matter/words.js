@@ -340,6 +340,188 @@ Shadow: dark, light, follow, sun, Peter Pan
 Smile: happy, teeth, face, mouth, photo
 Fashion: clothes, style, trend, model, Paris
 Fever: hot, temperature, sick, thermometer, dance
+Happy: sad, smile, joy, birthday, feeling
+Scared: afraid, fear, horror, ghost, frightened
+Tired: sleep, exhausted, yawn, energy, rest
+Confused: understand, puzzled, lost, clear, question
+Embarrassed: red, blush, shame, awkward, public
+Excited: happy, wait, thrilled, looking forward, jump
+Disappointed: sad, expect, let down, hope, unhappy
+Grateful: thank, appreciate, gift, thankful, feel
+Guilty: innocent, court, crime, feel, blame
+Selfish: share, mean, greedy, others, only
+Generous: give, share, kind, money, mean
+Patient: wait, doctor, hospital, calm, long
+Honest: truth, lie, trust, sincere, open
+Spoilt: child, brat, milk, parents, rich
+Messy: tidy, clean, room, dirty, untidy
+Noisy: loud, quiet, sound, neighbours, music
+Dangerous: safe, risk, careful, hurt, warning
+Delicious: tasty, food, yummy, eat, good
+Disgusting: gross, horrible, smell, taste, nasty
+Fragile: break, glass, careful, delicate, parcel
+Sticky: glue, honey, tape, fingers, sweet
+Fluffy: soft, cloud, rabbit, fur, pillow
+Crowded: people, busy, full, train, space
+Haunted: ghost, house, spooky, scary, old
+Magic: wand, trick, spell, rabbit, Harry Potter
+Ordinary: normal, special, usual, common, boring
+Perfect: best, flaw, ten, mistake, nobody
+Impossible: can't, hard, mission, difficult, never
+Popular: like, famous, everyone, school, well known
+Lucky: chance, win, thirteen, charm, fortune
+Whine: complain, dog, child, annoying, moan
+Laugh: funny, joke, smile, giggle, sound
+Cry: tears, sad, baby, eyes, tissue
+Scream: loud, shout, scared, yell, horror
+Argue: fight, disagree, shout, row, debate
+Pretend: fake, act, real, imagine, children
+Imitate: copy, same, impression, mimic, parrot
+Interrupt: talk, speak, stop, rude, middle
+Explain: tell, understand, teach, describe, meaning
+Persuade: convince, change, mind, talk, agree
+Decide: choose, pick, mind, option, make
+Remember: forget, memory, think, past, remind
+Concentrate: focus, think, attention, study, distracted
+Procrastinate: later, delay, tomorrow, lazy, homework
+Exaggerate: more, bigger, truth, lie, story
+Translate: language, English, words, Google, meaning
+Practise: perfect, again, better, learn, piano
+Repeat: again, say, same, twice, once more
+Wander: walk, lost, aimless, around, roam
+Stumble: trip, fall, walk, feet, nearly
+Sneak: quiet, creep, tiptoe, secretly, caught
+Squeeze: press, lemon, tight, hug, toothpaste
+Throw: catch, ball, toss, hand, away
+Catch: ball, throw, fish, cold, hands
+Kick: ball, foot, leg, penalty, karate
+Push: pull, door, shove, button, press
+Knock: door, hand, who's there, joke, wood
+Wrap: present, paper, tape, cover, tortilla
+Iron: clothes, hot, flat, steam, shirt
+Hitchhike: thumb, road, ride, lift, stranger
+Eavesdrop: listen, secretly, hear, conversation, door
+Babble: talk, baby, nonsense, brook, words
+Wink: eye, one, close, flirt, blink
+Blink: eyes, close, fast, open, wink
+Clap: hands, applause, noise, audience, sound
+Point: finger, direction, score, sharp, show
+Bow: arrow, bend, tie, ribbon, actor
+Burp: mouth, gas, fizzy, rude, noise
+Sweat: hot, exercise, wet, gym, body
+Shiver: cold, shake, tremble, winter, freezing
+Chew: gum, teeth, food, mouth, swallow
+Swallow: throat, food, bird, pill, chew
+Snack: small, crisps, between, meal, eat
+Breakfast: morning, meal, eggs, cereal, first
+Recipe: cook, ingredients, follow, food, book
+Hot dog: sausage, bun, mustard, ketchup, stand
+Chewing gum: mint, bubble, stick, mouth, shoe
+Fortune cookie: Chinese, paper, inside, future, message
+Mango: fruit, orange, summer, sweet, juicy
+Curry: spicy, India, rice, sauce, hot
+Noodles: long, soup, China, instant, slurp
+Ketchup: tomato, red, sauce, chips, bottle
+Doughnut: hole, sugar, round, police, jam
+Hot chocolate: drink, winter, marshmallows, mug, warm
+Mother: dad, parent, woman, child, family
+Uncle: aunt, brother, family, cousin, man
+Cousin: uncle, aunt, family, relative, related
+Teenager: young, rebel, thirteen, school, moody
+Roommate: live, share, flat, together, university
+Tourist: travel, camera, visit, map, holiday
+Thief: steal, rob, crime, police, burglar
+Baker: bread, cake, oven, early, flour
+Nurse: hospital, doctor, sick, care, uniform
+Lawyer: court, client, judge, suit, defend
+Politician: vote, government, party, president, promise
+King: queen, crown, throne, royal, chess
+Princess: king, castle, crown, frog, Disney
+Witch: broom, black, hat, spell, cauldron
+Wizard: magic, wand, beard, hat, Harry Potter
+Giant: big, tall, huge, beanstalk, small
+Fairy tale: once upon a time, princess, story, children, happily
+Tooth fairy: money, pillow, child, lose, coin
+Fire alarm: smoke, loud, building, drill, evacuate
+Doorbell: ring, house, press, visitor, ding dong
+Garage: car, park, house, door, repair
+Attic: roof, top, house, old, boxes
+Garden: flowers, grass, plants, outside, grow
+Kitchen: cook, food, room, oven, sink
+Bedroom: sleep, house, night, pillow, wardrobe
+Office: work, desk, computer, boss, building
+Farm: animals, cows, tractor, barn, crops
+Bank: money, account, rob, river, cash
+Post office: letters, stamps, parcel, mail, send
+Petrol station: car, fuel, fill, pump, oil
+Bus stop: wait, ride, driver, road, late
+Roundabout: cars, circle, road, turn, junction
+Theme park: rides, roller coaster, Disneyland, queue, fun
+Roller coaster: ride, fast, loop, scream, up
+Ferry: boat, water, cars, cross, passengers
+Rocket: space, launch, fly, moon, NASA
+Aeroplane: fly, sky, wings, pilot, airport
+Boat: water, sail, sea, row, ship
+Skateboard: wheels, ramp, Tony Hawk, trick, ride
+Seat belt: car, safety, click, wear, strap
+Handbag: carry, woman, purse, shoulder, leather
+Backpack: carry, school, shoulders, straps, hiking
+Sunglasses: eyes, dark, summer, wear, bright
+Raincoat: wet, wear, yellow, jacket, waterproof
+Necklace: jewellery, wear, gold, throat, pearls
+Button: shirt, press, push, sew, hole
+Pocket: trousers, hand, money, jacket, inside
+Zip: trousers, jacket, close, teeth, up
+Towel: dry, bath, beach, wet, shower
+Soap: wash, hands, bubbles, clean, opera
+Toilet paper: roll, bathroom, wipe, white, soft
+Hammer: nail, hit, tool, Thor, wood
+Glue: stick, paper, together, craft, tape
+Rope: tie, knot, pull, climb, long
+Bucket: water, spade, carry, mop, beach
+Torch: light, dark, battery, camping, shine
+Magazine: read, pages, fashion, monthly, cover
+Dictionary: words, book, meaning, look up, alphabet
+Letter: write, envelope, stamp, alphabet, post
+Calendar: days, months, year, date, wall
+Homesick: miss, family, away, sad, travel
+Love: heart, like, hate, Valentine, romantic
+Growing up: older, child, adult, age, taller
+Old age: young, wrinkles, grey, retired, years
+Childhood: young, adult, kid, memories, early
+Good night: bed, sleep, say, kiss, morning
+New Year: January, midnight, resolution, fireworks, December
+Christmas: tree, December, presents, Santa, holiday
+Valentine's Day: February, love, hearts, roses, romantic
+Summer: hot, season, winter, sun, June
+Winter: cold, snow, season, summer, December
+Storm: thunder, rain, wind, lightning, weather
+Fog: see, mist, weather, thick, cloud
+Wind: blow, air, weather, kite, strong
+Dice: roll, six, numbers, board, throw
+Playing cards: deck, ace, poker, shuffle, king
+Hopscotch: jump, chalk, squares, playground, numbers
+Tug of war: rope, pull, teams, strong, game
+Arm wrestling: strong, table, hands, win, muscles
+Pillow fight: feathers, bed, hit, sleepover, soft
+Bad hair day: messy, brush, hat, morning, mirror
+Small talk: weather, polite, chat, conversation, stranger
+Deadline: time, late, finish, work, date
+Traffic warden: parking, ticket, fine, car, uniform
+Spelling: letters, words, bee, write, correct
+Handwriting: pen, paper, letters, neat, doctor
+Accent: speak, voice, country, sound, foreign
+Language: speak, English, words, foreign, learn
+Opinion: think, view, fact, agree, believe
+Memory: remember, forget, past, brain, elephant
+Imagination: think, creative, mind, picture, pretend
+Personality: character, individual, type, who, traits
+Reputation: people, think, good, bad, known
+Responsibility: duty, job, adult, power, care
+Adventure: exciting, travel, explore, story, journey
+Journey: travel, trip, long, road, start
+Blind date: meet, romantic, stranger, dinner, set up
+Déjà vu: again, before, French, feeling, happened
 `;
 
 const SCIENCE = `
