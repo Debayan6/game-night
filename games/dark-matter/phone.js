@@ -26,7 +26,7 @@ export function view({ state, secret, me, act, button, now }) {
   if (state.phase === 'ready') {
     if (isGiver) {
       return h('div', { class: 'dm-phone' }, head('You give the clues'),
-        h('p', {}, 'Get your team to say the word. Don’t say the forbidden words or any part of a word on the card. No gestures, noises, rhymes or spelling. Passing gives the other team a point.'),
+        h('p', {}, 'Get your team to say the word. Don’t say the forbidden words or any part of a word on the card. No gestures, noises, rhymes or spelling. Passing costs nothing but time.'),
         button('Start my turn', () => act('begin'), { class: 'button huge', 'data-key': 'begin' }), score);
     }
     return h('div', { class: 'dm-phone' }, head(guessing ? 'Get ready to guess' : 'Get ready to listen'),

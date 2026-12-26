@@ -23,7 +23,7 @@ export const games = [
       'One clue-giver describes a secret word to their own team.',
       'Five words are forbidden, and so is any part of the secret word.',
       'The other team sees the card and buzzes if a forbidden word slips out.',
-      'Right guess: 1 point. Foul or pass: 1 point to the other team.',
+      'Right guess: 1 point. Foul: 1 point to the other team. A pass costs nothing.',
     ],
     ready(players) {
       const short = ['A', 'B'].filter((t) => players.filter((p) => p.team === t).length < 2);

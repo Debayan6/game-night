@@ -64,7 +64,7 @@ export function start({ room, net, app, settings, saved, save, sound, again, men
   function settle(kind) {
     g.results.push({ word: g.card.word, kind });
     if (kind === 'right') { g.score[g.team]++; flash = g.team; }
-    if (kind === 'foul' || kind === 'skip') { g.score[other(g.team)]++; flash = other(g.team); }
+    if (kind === 'foul') { g.score[other(g.team)]++; flash = other(g.team); }
     nextCard();
   }
 
